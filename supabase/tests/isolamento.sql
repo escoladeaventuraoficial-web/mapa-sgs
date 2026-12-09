@@ -7,11 +7,14 @@ INSERT INTO auth.users (id, email) VALUES
 SET ROLE authenticated;
 
 SET request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000a1';
-SELECT sgs_criar_empresa('Aventura Teste A', '12.345.678/0001-90', 'Exemplo', 'sc', 'Dona Teste') AS emp_a \gset
+SELECT pg_temp.espera_erro($$SELECT sgs_criar_empresa('X', NULL, '', '', NULL, '{}')$$, 'pelo menos um ambiente');
+SELECT pg_temp.espera_erro($$SELECT sgs_criar_empresa('X', NULL, '', '', NULL, '{iso9001}')$$, 'Ambiente inválido');
+SELECT sgs_criar_empresa('Aventura Teste A', '12.345.678/0001-90', 'Exemplo', 'sc', 'Dona Teste', '{gr}') AS emp_a \gset
 SELECT set_config('t.emp_a', :'emp_a', false);
 SELECT pg_temp.espera_erro($$SELECT sgs_criar_empresa('Outra')$$, 'aguardando liberação');
 DO $$ BEGIN
   ASSERT (SELECT situacao::text || cnpj || uf FROM empresas) = 'aguardando12345678000190SC', 'empresa nasce aguardando';
+  ASSERT (SELECT ambientes FROM empresas) = '{gr}', 'empresa escolheu o GR no cadastro';
   ASSERT (SELECT nome FROM perfis WHERE id = auth.uid()) = 'Dona Teste', 'nome da pessoa';
   ASSERT (SELECT count(*) FROM itens_mapa) = 0, 'aguardando: ainda sem mapa';
 END $$;
@@ -26,9 +29,16 @@ DO $$ BEGIN
   ASSERT (SELECT responsavel_email FROM sgs_admin_empresas() WHERE nome = 'Aventura Teste A') = 'dona-a@exemplo.invalid', 'quem criou';
 END $$;
 SELECT sgs_definir_situacao_empresa(:'emp_a', 'ativa');
+SELECT sgs_definir_ambientes_empresa(:'emp_a', '{gr,sgs}');
+DO $$ BEGIN
+  ASSERT (SELECT ambientes FROM sgs_admin_empresas() WHERE nome = 'Aventura Teste A') = '{sgs,gr}', 'admin ajusta os ambientes (ordem fixa)';
+  ASSERT (SELECT ambientes FROM sgs_admin_empresas() WHERE nome = 'Trilhas do Sul') = '{sgs}', 'quem já existia fica no SGS';
+END $$;
 
 -- Dona da empresa A trabalha no próprio SGS.
 SET request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000a1';
+SELECT pg_temp.espera_erro(format($$SELECT sgs_definir_ambientes_empresa(%L, '{sgs}')$$, :'emp_a'), 'administrador da plataforma');
+SELECT pg_temp.espera_erro($$UPDATE empresas SET ambientes = '{sgs}'$$, 'permission denied');
 INSERT INTO produtos (id, empresa_id, nome) VALUES ('a-rapel', :'emp_a', 'Rapel A');
 INSERT INTO produtos (id, nome) VALUES ('a-poco', 'Poço de Ferro');   -- mesmo nome da Trilhas: permitido; empresa padrão
 INSERT INTO documentos (requisito, titulo, item) VALUES ('4.1', 'Contexto da Organização', 'd_contexto');  -- mesmo requisito da Trilhas
@@ -39,6 +49,7 @@ SELECT sgs_convidar(:'emp_a', 'equipe-a@exemplo.invalid', 'revisor');
 INSERT INTO assinaturas (perfil_id, imagem) VALUES (auth.uid(), 'data:image/png;base64,A1');
 DO $$ BEGIN
   ASSERT (SELECT count(*) FROM empresas) = 1, 'A vê só a própria empresa';
+  ASSERT (SELECT ambientes FROM empresas) = '{sgs,gr}', 'A lê os próprios ambientes';
   ASSERT (SELECT string_agg(nome, ',' ORDER BY nome) FROM produtos) = 'Poço de Ferro,Rapel A', 'A vê só os próprios produtos';
   ASSERT (SELECT count(*) FROM documentos) = 1, 'A vê só os próprios documentos';
   ASSERT (SELECT count(*) FROM versoes) = 1, 'A vê só as próprias versões';

@@ -346,6 +346,24 @@ h1,h2,h3,p,ul,ol{margin:0}
 #eform .mut{font-size:12.5px;color:var(--muted)}
 .chk{display:flex;gap:8px;align-items:flex-start;font-size:13px}
 .chk input{margin-top:3px}
+/* Escolha do ambiente (SGS ou GR) depois do login */
+#amb{height:100%;overflow:auto;display:grid;place-items:center;padding:16px 0}
+.awrap{width:min(860px,100%);display:grid;gap:16px}
+.awrap h1{font-size:22px;font-weight:700}.awrap>p{color:var(--muted)}
+.agrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.acard{background:var(--surface);border:1px solid var(--hair);border-top:6px solid var(--accent);border-radius:18px;padding:20px;display:grid;gap:10px;box-shadow:var(--shadow);text-align:left;font:inherit;color:inherit;cursor:pointer}
+.acard:hover,.acard:focus-visible{border-color:var(--accent)}
+.acard.gr{border-top-color:#0f7c6b}.acard.gr:hover,.acard.gr:focus-visible{border-color:#0f7c6b}
+.acard h2{font-size:19px;font-weight:700}.acard p{color:var(--muted);font-size:14px}
+.acard ul{margin:0;padding-left:18px;font-size:14px;line-height:1.6}
+.acard .go{justify-self:start;padding:9px 16px;border-radius:999px;background:var(--accent);color:var(--on-accent);font-weight:600;font-size:14px}
+.acard.gr .go{background:#0f7c6b;color:#fff}
+.atag{justify-self:start;display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);margin-right:4px}
+.atag.gr{background:#d6f3ec;color:#0f7c6b}
+.aedit{display:flex;gap:10px;font-size:13px;align-items:center}
+.ambs{display:grid;gap:8px}
+.ambs .chk{border:1px solid var(--hair);border-radius:12px;padding:10px 12px;font-size:14px}
+.ambs .chk small{display:block;color:var(--muted);font-size:12.5px}
 .esel{font:inherit;font-size:13px;color:var(--ink);background:var(--surface);border:1px solid var(--hair);border-radius:10px;padding:7px 8px;max-width:200px}
 @media (max-width:560px){.uinv{grid-template-columns:1fr 1fr}.uinv .fl:first-child{grid-column:1/-1}}
 /* login, conta e avisos */
@@ -578,6 +596,10 @@ h1,h2,h3,p,ul,ol{margin:0}
     <label class="fl"><span>UF</span><input name="uf" maxlength="2" autocapitalize="characters" placeholder="SC"></label>
    </div>
    <label class="fl"><span>Seu nome</span><input name="pessoa" maxlength="80" autocomplete="name"></label>
+   <fieldset class="ambs" style="border:0;padding:0;margin:0"><legend class="fl" style="font-size:13px;font-weight:600;margin-bottom:6px">Qual ambiente a empresa vai usar?</legend>
+    <label class="chk"><input type="checkbox" name="amb_sgs"> <span><b>SGS – Sistema de Gestão da Segurança</b><small>ABNT NBR ISO 21101 completa, todos os requisitos.</small></span></label>
+    <label class="chk"><input type="checkbox" name="amb_gr"> <span><b>GR – Gestão de Risco</b><small>Só os requisitos mínimos. Pode passar para o SGS depois sem perder documentos.</small></span></label>
+   </fieldset>
    <label class="chk"><input type="checkbox" name="aceite"> <span>Concordo que os dados da empresa e da equipe fiquem guardados na plataforma SGS Turismo, só para o uso do SGS.</span></label>
    <p class="err" id="eerr" hidden></p>
    <button class="btn pri" id="ebtn" type="submit">Criar empresa</button>
@@ -587,12 +609,25 @@ h1,h2,h3,p,ul,ol{margin:0}
  </div>
 </div>
 
+<div id="amb" hidden>
+ <div class="awrap">
+  <div><h1 id="atitle">Escolha o ambiente</h1><p id="asub"></p></div>
+  <div class="agrid">
+   <button type="button" class="acard" data-amb="sgs"><span class="atag">ABNT NBR ISO 21101</span><h2>SGS – Sistema de Gestão da Segurança</h2><p>Sistema completo, para certificação.</p>
+    <ul><li>Mapa mental com todos os requisitos (4 a 10)</li><li>Documentos por produto e da empresa</li><li>Jornada do cliente</li></ul><span class="go">Entrar no SGS</span></button>
+   <button type="button" class="acard gr" data-amb="gr"><span class="atag gr">Gestão de Risco</span><h2>GR – Gestão de Risco</h2><p>Caminho mais curto: só os requisitos mínimos.</p>
+    <ul><li>Mesmo mapa mental do SGS</li><li>Só os requisitos mínimos (4.3, 5.2, 6.1, 7.2, 7.4, 8, 9.1 e 10.2)</li><li>Mesmo rascunho 1.0, revisão e aprovação</li></ul><span class="go">Entrar no GR</span></button>
+  </div>
+  <p class="mut" style="font-size:13px">Os documentos são os mesmos nos dois ambientes: o que for feito no GR já conta para o SGS.</p>
+ </div>
+</div>
+
 <div id="home" hidden>
  <div class="hwrap">
   <header class="htop">
    <div class="brand">
     <div class="logo" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></div>
-    <div><h1>SGS Turismo</h1><p><span id="hemp">Trilhas do Sul</span> · Sistemas de Gestão da Segurança por produto · ABNT NBR ISO 21101</p></div>
+    <div><h1>SGS Turismo</h1><p><span id="hemp">Trilhas do Sul</span> · <span id="hamb">Sistemas de Gestão da Segurança por produto · ABNT NBR ISO 21101</span></p></div>
    </div>
    <div class="hright"><div id="conta" class="conta"></div>
    <button class="btn" id="hEmp" type="button" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1M10 21v-4h4v4"/></svg>Empresas<span class="ubadge" id="hEmpN" hidden></span></button>
@@ -1089,13 +1124,21 @@ function arvoreGR(t){
   (function lk(n){if(n.links)n.links=n.links.filter(l=>ok.has(l.to));(n.c||[]).forEach(lk);})(g);
   return g;
 }
-let AMBIENTE='sgs';
-try{AMBIENTE=(new URLSearchParams(location.search).get('ambiente')||localStorage.getItem('sgs-ambiente')||'sgs')==='gr'?'gr':'sgs';}catch(e){}
-const ARVORE=AMBIENTE==='gr'?arvoreGR(TREE):TREE;
-if(AMBIENTE==='gr')document.addEventListener('DOMContentLoaded',()=>{
-  const s=document.querySelector('#mMapa .sl');if(s)s.textContent=' do GR';
-  const p=document.getElementById('psub');if(p)p.textContent='GR – Gestão de Risco · requisitos mínimos da ABNT NBR ISO 21101';
-});
+const AMB_INFO={
+ sgs:{curto:'SGS',sub:'Sistemas de Gestão da Segurança por produto · ABNT NBR ISO 21101',mapa:' do SGS',psub:'SGS Turismo · ABNT NBR ISO 21101 · v1.2'},
+ gr:{curto:'GR',sub:'Gestão de Risco por produto · requisitos mínimos da ABNT NBR ISO 21101',mapa:' do GR',psub:'GR – Gestão de Risco · requisitos mínimos da ABNT NBR ISO 21101'}};
+let AMBIENTE='sgs',ARVORE=TREE;
+function definirAmbiente(a){
+  AMBIENTE=a==='gr'?'gr':'sgs';ARVORE=AMBIENTE==='gr'?arvoreGR(TREE):TREE;
+  const i=AMB_INFO[AMBIENTE],q=x=>document.querySelector(x);
+  if(q('#hamb'))q('#hamb').textContent=i.sub;
+  if(q('#mMapa .sl'))q('#mMapa .sl').textContent=i.mapa;
+  if(q('#psub'))q('#psub').textContent=i.psub;
+  document.body.dataset.ambiente=AMBIENTE;
+}
+const K_AMB='sgs-ambiente:';   // escolha da sessão, por empresa (sessionStorage)
+function ambGuardado(emp){try{return sessionStorage.getItem(K_AMB+emp);}catch(e){return null;}}
+function ambGuardar(emp,a){try{sessionStorage.setItem(K_AMB+emp,a);}catch(e){}}
 
 const INTRO=`
 <h2>Como usar este mapa</h2>
@@ -2700,7 +2743,7 @@ window.addEventListener('hashchange',route);
 if(!REMOTO)window.addEventListener('storage',e=>{if(e.key&&e.key.startsWith('sgs-')&&!cur)local.load().then(route);});
 
 /* ---- login (modo servidor) ---- */
-function show(id){['home','app','login'].forEach(x=>{$('#'+x).hidden=x!==id;});}
+function show(id){['home','app','login','amb'].forEach(x=>{$('#'+x).hidden=x!==id;});}
 function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('Não foi possível carregar '+src));document.head.appendChild(s);});}
 function loginMsg(h,tipo){const m=$('#lmsg');m.hidden=!h;m.className='lmsg '+(tipo||'');m.innerHTML=h||'';}
 async function entrar(){
@@ -2719,7 +2762,7 @@ async function entrar(){
   try{await sb.rpc('sgs_aceitar_convites');}catch(e){console.warn(e);}
   const pf=chk(await sb.from('perfis').select('nome,admin_plataforma').eq('id',usuario.id).maybeSingle())||{};
   adminPlat=!!pf.admin_plataforma;
-  const ms=chk(await sb.from('membros').select('papel,ativo,empresas(id,nome,situacao,municipio,uf,logo_path)').eq('perfil_id',usuario.id))||[];
+  const ms=chk(await sb.from('membros').select('papel,ativo,empresas(id,nome,situacao,municipio,uf,logo_path,ambientes)').eq('perfil_id',usuario.id))||[];
   minhas=ms.filter(m=>m.ativo&&m.empresas).map(m=>Object.assign({papel:m.papel},m.empresas))
            .sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
   const ativas=minhas.filter(e=>e.situacao==='ativa');
@@ -2728,8 +2771,24 @@ async function entrar(){
   papel=empresa.papel;canEdit=['admin_sgs','aprovador','revisor','autor'].includes(papel);
   EMPRESA=empresa.nome;
   LOGO=/^img\/[\w.-]+\.(png|jpe?g|svg|webp)$/.test(empresa.logo_path||'')?empresa.logo_path:'';
+  const ambs=(empresa.ambientes&&empresa.ambientes.length?empresa.ambientes:['sgs']).filter(a=>AMB_INFO[a]);
+  const g=ambGuardado(empresa.id);
+  if(ambs.length>1&&!ambs.includes(g)){escolherAmbiente(ambs);return false;}
+  definirAmbiente(ambs.includes(g)?g:ambs[0]);
   return true;
 }
+/* ---- empresa com SGS e GR: escolhe o ambiente depois do login ---- */
+function escolherAmbiente(ambs){
+  show('amb');document.title='Escolha o ambiente · SGS Turismo';
+  const nome=(usuario&&usuario.email)||'';
+  $('#atitle').textContent='Em qual ambiente você quer trabalhar?';
+  $('#asub').textContent=EMPRESA+(nome?' · '+nome:'');
+  document.querySelectorAll('#amb [data-amb]').forEach(b=>{b.hidden=!ambs.includes(b.dataset.amb);});
+}
+$('#amb').addEventListener('click',e=>{
+  const b=e.target.closest('[data-amb]');if(!b||!empresa)return;
+  ambGuardar(empresa.id,b.dataset.amb);location.hash='#/';location.reload();
+});
 /* ---- pessoa sem empresa liberada: aguardando, suspensa ou criar a empresa ---- */
 function semEmpresa(pf){
   show('login');document.title='SGS Turismo';
@@ -2751,10 +2810,12 @@ $('#eform').addEventListener('submit',async e=>{
   if(cnpj&&cnpj.length!==14)return erro('O CNPJ tem 14 números. Deixe em branco se preferir.');
   if(v('uf')&&!/^[a-zA-Z]{2}$/.test(v('uf')))return erro('UF com duas letras, por exemplo SC.');
   if(!v('pessoa'))return erro('Informe o seu nome.');
+  const ambs=['sgs','gr'].filter(a=>f['amb_'+a].checked);
+  if(!ambs.length)return erro('Escolha o ambiente: SGS, GR ou os dois.');
   if(!f.aceite.checked)return erro('Marque a concordância para continuar.');
   erro('');$('#ebtn').disabled=true;
   try{
-    chk(await sb.rpc('sgs_criar_empresa',{p_nome:v('nome'),p_cnpj:cnpj||null,p_municipio:v('municipio'),p_uf:v('uf').toUpperCase(),p_nome_pessoa:v('pessoa')}));
+    chk(await sb.rpc('sgs_criar_empresa',{p_nome:v('nome'),p_cnpj:cnpj||null,p_municipio:v('municipio'),p_uf:v('uf').toUpperCase(),p_nome_pessoa:v('pessoa'),p_ambientes:ambs}));
     location.reload();
   }catch(x){erro('Não foi possível criar a empresa. '+((x&&x.message)||''));$('#ebtn').disabled=false;}
 });
@@ -2853,7 +2914,7 @@ function renderEmpresas(){
             :`<button type="button" class="btn pri" data-sit="ativa">${e.situacao==='suspensa'?'Reativar':'Liberar'}</button>`;
     const local=[e.municipio,e.uf].filter(Boolean).join(' – ');
     return `<div class="urow${e.situacao==='aguardando'?' uwait':''}" data-eid="${esc(e.id)}">
-      <div class="uq"><b>${esc(e.nome)}</b><small>${[cn(e.cnpj),local,'cadastro em '+dt(e.criada_em),e.responsavel_email?'por '+e.responsavel_email:'',pl(Number(e.usuarios)||0,'usuário','usuários')].filter(Boolean).map(esc).join(' · ')} · ${st}</small></div>
+      <div class="uq"><b>${esc(e.nome)}</b><small><span class="aedit">Ambientes:${['sgs','gr'].map(a=>`<label class="chk" style="font-size:13px"><input type="checkbox" data-eamb="${a}"${(e.ambientes||['sgs']).includes(a)?' checked':''}> ${AMB_INFO[a].curto}</label>`).join('')}</span>${[cn(e.cnpj),local,'cadastro em '+dt(e.criada_em),e.responsavel_email?'por '+e.responsavel_email:'',pl(Number(e.usuarios)||0,'usuário','usuários')].filter(Boolean).map(esc).join(' · ')} · ${st}</small></div>
       <span></span>${bt||'<span></span>'}</div>`;}).join(''):'<p class="mut">Nenhuma empresa cadastrada.</p>';
 }
 async function abrirEmpresas(){
@@ -2863,6 +2924,18 @@ async function abrirEmpresas(){
 $('#hEmp').onclick=abrirEmpresas;
 $('#eClose').onclick=()=>hideOv();
 $('#eRel').onclick=async()=>{try{await carregarEmpresas();renderEmpresas();}catch(e){falha(e,'carregar as empresas');}};
+$('#elist').addEventListener('change',async e=>{
+  const c=e.target.closest('[data-eamb]');if(!c)return;
+  const row=c.closest('[data-eid]'),emp=empresasAdm.find(x=>x.id===row.dataset.eid);
+  const ambs=[...row.querySelectorAll('[data-eamb]')].filter(x=>x.checked).map(x=>x.dataset.eamb);
+  if(!ambs.length){c.checked=true;toast('A empresa precisa de pelo menos um ambiente.');return;}
+  row.querySelectorAll('[data-eamb]').forEach(x=>x.disabled=true);
+  try{
+    emp.ambientes=chk(await sb.rpc('sgs_definir_ambientes_empresa',{p_empresa:emp.id,p_ambientes:ambs}));
+    toast(`${emp.nome}: ${emp.ambientes.map(a=>AMB_INFO[a].curto).join(' e ')}.`);
+  }catch(x){falha(x,'mudar os ambientes');}
+  renderEmpresas();
+});
 $('#elist').addEventListener('click',async e=>{
   const b=e.target.closest('[data-sit]');if(!b)return;
   const id=b.closest('[data-eid]').dataset.eid,emp=empresasAdm.find(x=>x.id===id),sit=b.dataset.sit;
@@ -2892,9 +2965,12 @@ function renderConta(){
   if(!REMOTO){el.innerHTML='<span class="modo" title="Sem servidor: os dados ficam só neste navegador">Modo local</span>';return;}
   const ativas=minhas.filter(e=>e.situacao==='ativa');
   const sel=ativas.length>1?`<label class="sr-only" for="hEsc">Empresa</label><select class="esel" id="hEsc">${ativas.map(e=>`<option value="${esc(e.id)}"${e.id===empresa.id?' selected':''}>${esc(e.nome)}</option>`).join('')}</select>`:'';
-  el.innerHTML=`${sel}<span class="quem"><b>${esc(usuario.email||'')}</b><small>${esc(PAPEIS[papel]||papel)}</small></span><button class="btn" type="button" id="senha" title="Criar ou trocar a sua senha">Senha</button><button class="btn" type="button" id="sair">Sair</button>`;
+  const ambs=(empresa.ambientes||['sgs']).filter(a=>AMB_INFO[a]),outro=ambs.find(a=>a!==AMBIENTE);
+  const trocaAmb=outro?`<button class="btn" type="button" id="trocaAmb" title="Mudar de ambiente">Ir para o ${AMB_INFO[outro].curto}</button>`:'';
+  el.innerHTML=`${sel}<span class="quem"><b>${esc(usuario.email||'')}</b><small>${esc(PAPEIS[papel]||papel)}</small></span>${trocaAmb}<button class="btn" type="button" id="senha" title="Criar ou trocar a sua senha">Senha</button><button class="btn" type="button" id="sair">Sair</button>`;
   $('#sair').onclick=()=>sb.auth.signOut();
   $('#senha').onclick=abrirNovaSenha;
+  if(outro)$('#trocaAmb').onclick=()=>{ambGuardar(empresa.id,outro);location.hash='#/';location.reload();};
   if(sel)$('#hEsc').onchange=e=>{lsSet(K_EMPRESA,e.target.value);location.hash='#/';location.reload();};
 }
 /* Entrar com e-mail e senha, criar conta, recuperar senha ou entrar por link (24/11/2026). */
@@ -2982,6 +3058,7 @@ $('#lout').onclick=()=>sb.auth.signOut();
 
 async function iniciar(){
   try{
+    if(!REMOTO){let a='sgs';try{a=new URLSearchParams(location.search).get('ambiente')||'sgs';}catch(e){}definirAmbiente(a);}
     if(REMOTO&&!(await entrar()))return;
     await store.load();
   }catch(e){

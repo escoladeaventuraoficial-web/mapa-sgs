@@ -75,3 +75,14 @@ com o mapa interativo da ABNT NBR ISO 21101 (turismo de aventura).
 - O site envia o `empresa_id` da empresa aberta em todas as leituras e gravações.
 - `supabase/tests/run.sh` roda dois cenários: banco novo com empresas fictícias (`regras.sql` + `isolamento.sql`)
   e a migração de um banco igual ao da produção (`legado_antes.sql` → `legado_depois.sql`).
+
+## Ambientes SGS e GR (migração `20261209000001_ambientes.sql`, aplicar depois da multi-empresa)
+
+- **SGS**: ABNT NBR ISO 21101 completa. **GR – Gestão de Risco**: o mesmo mapa, só com os requisitos mínimos
+  (em azul no modelo de Vagner): 4.3, 5.2, 6.1.1, 6.1.2, 7.2, 7.4 (7.4.2 e 7.4.3), 8.1, 8.2, 8.3, 9.1 e 10.2.
+  O filtro fica em `arvoreGR()` / `GR_REQS` no `index.html`.
+- `empresas.ambientes` (`{sgs}`, `{gr}` ou `{sgs,gr}`). A empresa escolhe no cadastro (`sgs_criar_empresa(..., p_ambientes)`);
+  o administrador da plataforma ajusta na tela Empresas (`sgs_definir_ambientes_empresa()`).
+- No login: com um ambiente entra direto; com os dois, aparece a tela de escolha, e o botão "Ir para o SGS/GR" troca.
+- Os documentos são da empresa, não do ambiente: o mesmo requisito usa o mesmo documento no SGS e no GR.
+- Prévia sem servidor: abrir o `index.html` em modo local com `?ambiente=gr`.
