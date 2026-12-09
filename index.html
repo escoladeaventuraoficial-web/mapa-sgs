@@ -631,7 +631,7 @@ h1,h2,h3,p,ul,ol{margin:0}
     <div class="ttl">
       <button class="back" id="back" type="button" aria-label="Voltar aos produtos"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span class="bl">Produtos</span></button>
       <div class="tt"><h1 id="pname">SGS</h1>
-      <p>SGS Turismo · ABNT NBR ISO 21101 · v1.2</p></div>
+      <p id="psub">SGS Turismo · ABNT NBR ISO 21101 · v1.2</p></div>
     </div>
     <div class="seg" role="tablist" aria-label="Visão do produto">
       <button type="button" role="tab" id="mMapa" aria-selected="true">Mapa<span class="sl"> do SGS</span></button>
@@ -1036,6 +1036,27 @@ const TREE={
   ]}
  ]
 };
+
+/* Ambiente GR – Gestão de Risco: o mesmo mapa do SGS, só com os requisitos mínimos (em azul no modelo). */
+const GR_REQS=new Set(['c4_3','c5_2','c6_1_1','c6_1_2','c7_2','c7_4','c8_1','c8_2','c8_3','c9_1','c10_2']);
+const GR_FORA_7_4=/^7\.4\.1\b/;               // em 7.4 só entram 7.4.2 (equipe) e 7.4.3 (participante)
+function arvoreGR(t){
+  const ok=new Set();
+  const g=JSON.parse(JSON.stringify(t));
+  g.t='GR – Gestão de Risco (requisitos mínimos da ABNT NBR ISO 21101)';
+  g.c=g.c.filter(gr=>gr.k!=='grp'||gr.id==='gN'||(gr.c=gr.c.filter(c=>c.k!=='cl'||GR_REQS.has(c.id))).some(c=>c.k==='cl'));
+  g.c.forEach(gr=>(gr.c||[]).forEach(c=>{if(c.id==='c7_4')c.c=c.c.filter(x=>!(x.k==='pt'&&GR_FORA_7_4.test(x.t)));}));
+  (function ids(n){if(n.id)ok.add(n.id);(n.c||[]).forEach(ids);})(g);
+  (function lk(n){if(n.links)n.links=n.links.filter(l=>ok.has(l.to));(n.c||[]).forEach(lk);})(g);
+  return g;
+}
+let AMBIENTE='sgs';
+try{AMBIENTE=(new URLSearchParams(location.search).get('ambiente')||localStorage.getItem('sgs-ambiente')||'sgs')==='gr'?'gr':'sgs';}catch(e){}
+const ARVORE=AMBIENTE==='gr'?arvoreGR(TREE):TREE;
+if(AMBIENTE==='gr')document.addEventListener('DOMContentLoaded',()=>{
+  const s=document.querySelector('#mMapa .sl');if(s)s.textContent=' do GR';
+  const p=document.getElementById('psub');if(p)p.textContent='GR – Gestão de Risco · requisitos mínimos da ABNT NBR ISO 21101';
+});
 
 const INTRO=`
 <h2>Como usar este mapa</h2>
@@ -1654,7 +1675,7 @@ $('#bCol').onclick=()=>{state.hl=null;applyHL();collapseAll();};
 
 /* ---- início ---- */
 function init(){
-  root=build(TREE,null,0,0);
+  root=build(ARVORE,null,0,0);
   REFS.length=0;nodes.forEach(n=>{if(n.ref&&!REFS.includes(n.ref))REFS.push(n.ref);});
   (function refsDe(n){n.refs=n.ref?[n.ref]:[];n.c.forEach(c=>n.refs.push(...refsDe(c)));return n.refs;})(root);
   linkG=document.createElementNS('http://www.w3.org/2000/svg','g');
