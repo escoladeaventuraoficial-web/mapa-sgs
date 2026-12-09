@@ -457,6 +457,18 @@ h1,h2,h3,p,ul,ol{margin:0}
 .trio i{font-style:normal;font:600 11.5px/1.2 var(--font-mono);color:var(--muted);padding-top:10px}.trio i.pos{color:var(--ok)}.trio i.neg{color:var(--reg-solid)}
 .trio em.hd{display:none}
 .dp .dpl{margin-bottom:4px}.dp .dpl:last-child{margin-bottom:0}
+.esc{border-top:1px solid var(--hair);padding:14px 0 4px}
+.esc:first-of-type{border-top:0;padding-top:4px}
+.esc .fld{margin-bottom:10px}
+.esc1{display:grid;grid-template-columns:minmax(0,1fr) 36px;gap:10px;align-items:end}
+.esc1 .x{margin-bottom:12px;border:0;background:none;color:var(--muted);font-size:20px;cursor:pointer;border-radius:8px;padding:2px 6px}
+.esc1 .x:hover{color:var(--reg-solid);background:var(--reg-bg)}.esc1 .x.sure{font-size:11px;color:var(--reg-solid);font-weight:700}
+.esc2{display:grid;grid-template-columns:minmax(0,2fr) 110px minmax(0,1fr);gap:10px}
+.ativs{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.ativ{border:1px solid var(--hair);background:var(--surface);color:var(--ink);border-radius:16px;padding:6px 12px;font:inherit;font-size:13px;font-weight:500;cursor:pointer}
+.ativ:hover:not(:disabled){border-color:var(--accent)}
+.ativ[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+.ativ:disabled{cursor:default}
 .wrow.c4{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.4fr) 36px}
 .wrow.whd{border-top:0;padding:4px 0;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .wrow>b{margin-top:8px;text-align:center}
@@ -514,6 +526,7 @@ h1,h2,h3,p,ul,ol{margin:0}
   .prow{grid-template-columns:36px minmax(0,1fr)}.prow>*:not(b){grid-column:2}
   .prow.pla,.prow.pcl{grid-template-columns:36px minmax(0,1fr)}
   .two{grid-template-columns:1fr}
+  .esc2{grid-template-columns:minmax(0,1fr) 96px}.esc2 label:last-child{grid-column:1/-1}
   .wst b{font-size:14px}
   .wshd{gap:10px;padding:8px 12px}
 }
@@ -1953,25 +1966,49 @@ TPL.d_partes={
 };
 
 /* 4.3: escopo. Os produtos vêm do cadastro da plataforma. */
+/* Atividades: coletâneas de normas do ABNT/CB-054 (Turismo de Aventura, out/2026) */
+const ATIV_CB54=['Caminhada','Turismo equestre (cavalgada)','Cicloturismo','Rafting','Turismo com veículos 4x4 ou bugues','Turismo com quadriciclos e triciclos','Montanhismo e escalada','Espeleoturismo','Espeleoturismo de aventura','Canionismo e cachoeirismo','Técnicas verticais (rapel, tirolesa, escalada)','Parques de arvorismo','Bungee jump','Mergulho recreativo','Acquaride e boia-cross','Canoagem','Canoa polinésia','Stand up paddle (SUP)','Trilhas aquáticas'];
+const UFS=['','AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'];
+/* Sugere atividades do CB-054 a partir dos nomes livres já usados no cadastro do produto */
+function ativSug(lista){
+  const m={rapel:'Técnicas verticais (rapel, tirolesa, escalada)',tirolesa:'Técnicas verticais (rapel, tirolesa, escalada)',escalada:'Montanhismo e escalada',trilha:'Caminhada',caminhada:'Caminhada',trekking:'Caminhada',cachoeirismo:'Canionismo e cachoeirismo',canionismo:'Canionismo e cachoeirismo',bike:'Cicloturismo',ciclo:'Cicloturismo',cavalgada:'Turismo equestre (cavalgada)',arvorismo:'Parques de arvorismo',rafting:'Rafting',caiaque:'Canoagem',canoagem:'Canoagem',sup:'Stand up paddle (SUP)','boia':'Acquaride e boia-cross',mergulho:'Mergulho recreativo',caverna:'Espeleoturismo'};
+  const r=[];(lista||[]).forEach(a=>{const k=Object.keys(m).find(k=>norm(a).includes(k));if(k&&!r.includes(m[k]))r.push(m[k]);});return r;
+}
+const escItem=p=>({id:novoId(),produto:p.nome,cidade:p.municipio||'',uf:'',pais:'Brasil',ativs:ativSug(p.atividades),descricao:(p.atividades||[]).join(', ')});
+/* linhas antigas (local e atividades em texto livre) passam para os campos novos */
+function escNorm(p){
+  if(p.cidade===undefined){p.cidade=p.local||'';p.uf='';p.pais='Brasil';}
+  if(!Array.isArray(p.ativs))p.ativs=[];
+  if(p.descricao===undefined)p.descricao=p.atividades||'';
+  delete p.local;delete p.atividades;return p;
+}
+const escLocal=p=>{const c=p.cidade!==undefined?[p.cidade,p.uf].filter(x=>(x||'').trim()).join(' – '):(p.local||'');return [c,p.pais&&norm(p.pais)!=='brasil'?p.pais:''].filter(Boolean).join(', ');};
+const escAtivs=p=>Array.isArray(p.ativs)&&p.ativs.length?p.ativs.join(', '):(p.atividades||'');
 TPL.d_escopo={
   req:'4.3',titulo:'Escopo do SGS',
-  novo:()=>({produtos:produtos.filter(p=>!p.exemplo).map(p=>({id:novoId(),produto:p.nome,local:[p.municipio,p.base].filter(Boolean).join(' · '),atividades:(p.atividades||[]).join(', ')})),inicio:'',fim:'',fora:'',consideracoes:'',obs:''}),
-  stats(c){const v=c.produtos;return{tot:v.length,ok:v.filter(p=>(p.produto||'').trim()&&(p.local||'').trim()&&(p.atividades||'').trim()).length,lim:!!((c.inicio||'').trim()&&(c.fim||'').trim()),cons:!!(c.consideracoes||'').trim()};},
+  novo:()=>({produtos:produtos.filter(p=>!p.exemplo).map(escItem),inicio:'',fim:'',fora:'',consideracoes:'',obs:''}),
+  ajustar(c){(c.produtos||[]).forEach(escNorm);},
+  stats(c){const v=c.produtos;return{tot:v.length,ok:v.filter(p=>(p.produto||'').trim()&&escLocal(p).trim()&&(escAtivs(p)||'').trim()).length,lim:!!((c.inicio||'').trim()&&(c.fim||'').trim()),cons:!!(c.consideracoes||'').trim()};},
   progresso(c){const s=this.stats(c);return bar('Produtos com local e atividades',s.ok,s.tot)+bar('Início e fim da responsabilidade',s.lim?1:0,1)+bar('Contexto e partes consideradas',s.cons?1:0,1);},
   pendencias(c){const s=this.stats(c);return [!s.tot?'Nenhum produto no escopo':'',s.ok<s.tot?pl(s.tot-s.ok,'produto sem local ou atividades','produtos sem local ou atividades'):'',!s.lim?'Início e fim da responsabilidade de segurança':'',!s.cons?'Como o contexto (4.1) e as partes interessadas (4.2) foram considerados':''].filter(Boolean);},
   tabs:[
     ['prod','Produtos e atividades',c=>{const s=TPL.d_escopo.stats(c);return `${s.ok}/${s.tot}`;},c=>{
       const fora=produtos.filter(p=>!p.exemplo&&!c.produtos.some(x=>norm(x.produto||'')===norm(p.nome)));
-      return `<p class="wsintro">Liste os produtos que estão dentro do SGS, onde acontecem e quais atividades incluem. A lista começou com os produtos cadastrados na plataforma.</p>
+      const ed=wPode();
+      return `<p class="wsintro">Para cada produto dentro do SGS, informe onde ele acontece, escolha as atividades na lista das normas do ABNT/CB-054 e descreva as atividades de forma geral. A lista começou com os produtos cadastrados na plataforma.</p>
        <section class="wq P"><header><h2>Produtos no escopo</h2><span>${c.produtos.length} ${c.produtos.length===1?'produto':'produtos'}</span></header>
-       <div class="wrow c4 whd"><span>Produto</span><span>Local</span><span>Atividades</span><span></span></div>
-       ${c.produtos.map((p,i)=>`<div class="wrow c4" data-id="${esc(p.id)}">
-         <label><em>Produto</em>${wta('produtos.'+i+'.produto',p.produto,'Nome do produto')}</label>
-         <label><em>Local</em>${wta('produtos.'+i+'.local',p.local,'Município e local')}</label>
-         <label><em>Atividades</em>${wta('produtos.'+i+'.atividades',p.atividades,'Ex.: rapel, banho no poço')}</label>
-         ${wrm('produtos.'+i)}</div>`).join('')}
+       ${c.produtos.map((p,i)=>{const b='produtos.'+i+'.';return `<div class="esc" data-id="${esc(p.id)}">
+         <div class="esc1"><label class="fld">Produto<input data-p="${b}produto" value="${b_(p.produto)}" placeholder="${ed?'Nome do produto':''}"></label>${wrm('produtos.'+i)}</div>
+         <div class="esc2"><label class="fld">Cidade<input data-p="${b}cidade" value="${b_(p.cidade)}" placeholder="${ed?'Município':''}"></label>
+          <label class="fld">Estado<select data-p="${b}uf">${opts(UFS,p.uf,'UF')}</select></label>
+          <label class="fld">País<input data-p="${b}pais" value="${b_(p.pais)}" placeholder="${ed?'Brasil':''}"></label></div>
+         <div class="fld">Atividades <small>conforme as normas do ABNT/CB-054 · toque para marcar uma ou mais</small>
+          <div class="ativs">${(ed?ATIV_CB54.concat((p.ativs||[]).filter(a=>!ATIV_CB54.includes(a))):(p.ativs||[])).map(a=>`<button type="button" class="ativ" data-ativ="${i}" data-nome="${esc(a)}" aria-pressed="${(p.ativs||[]).includes(a)}"${ed?'':' disabled'}>${esc(a)}</button>`).join('')||'<span class="mut">Nenhuma atividade marcada</span>'}</div></div>
+         <label class="fld">Descrição geral das atividades<textarea rows="2" data-p="${b}descricao" placeholder="${ed?'Ex.: descida de rapel em cachoeira de 20 m, seguida de banho no poço e subida pela escada de ferro':''}">${b_(p.descricao)}</textarea></label>
+        </div>`;}).join('')}
        ${wadd('produtos',{},'+ Adicionar produto')}
-       ${fora.length&&wPode()?`<p class="mut" style="margin:10px 0 0">Cadastrados na plataforma e fora desta lista: ${fora.map(p=>`<button type="button" class="wadd" style="margin:4px 4px 0 0" data-addprod="${esc(p.id)}">+ ${esc(p.nome)}</button>`).join('')}</p>`:''}</section>`;
+       ${fora.length&&wPode()?`<p class="mut" style="margin:10px 0 0">Cadastrados na plataforma e fora desta lista: ${fora.map(p=>`<button type="button" class="wadd" style="margin:4px 4px 0 0" data-addprod="${esc(p.id)}">+ ${esc(p.nome)}</button>`).join('')}</p>`:''}
+       <p class="mut" style="margin:12px 0 0;font-size:12.5px">Fonte da lista: ABNT/CB-054, Coletâneas de Normas Técnicas de Turismo de Aventura, outubro de 2026.</p></section>`;
     }],
     ['lim','Limites',c=>{const s=TPL.d_escopo.stats(c);return (s.lim?1:0)+(s.cons?1:0)+'/2';},c=>
       `<p class="wsintro">Diga onde começa e onde termina a responsabilidade da empresa pela segurança, o que fica de fora e como o contexto e as partes interessadas foram considerados.</p>
@@ -1984,16 +2021,16 @@ TPL.d_escopo={
   ],
   declaracao(c){
     const ps=c.produtos.filter(p=>(p.produto||'').trim());
-    return `O Sistema de Gestão da Segurança da ${EMPRESA} abrange ${ps.length?'os produtos de turismo de aventura '+ps.map(p=>`<b>${b_(p.produto)}</b>${p.local?' ('+b_(p.local)+')':''}`).join(', '):'<span class="mut">os produtos a definir</span>'}, incluindo as atividades neles realizadas.${c.inicio?' A responsabilidade pela segurança começa '+b_(c.inicio).replace(/^[A-ZÀ-Ú]/,m=>m.toLowerCase()).replace(/\.$/,''):''}${c.fim?(c.inicio?' e termina ':' A responsabilidade termina ')+b_(c.fim).replace(/^[A-ZÀ-Ú]/,m=>m.toLowerCase()).replace(/\.$/,'')+'.':(c.inicio?'.':'')}`;
+    return `O Sistema de Gestão da Segurança da ${EMPRESA} abrange ${ps.length?'os produtos de turismo de aventura '+ps.map(p=>`<b>${b_(p.produto)}</b>${escLocal(p)?' ('+b_(escLocal(p))+')':''}`).join(', '):'<span class="mut">os produtos a definir</span>'}, incluindo as atividades neles realizadas.${c.inicio?' A responsabilidade pela segurança começa '+b_(c.inicio).replace(/^[A-ZÀ-Ú]/,m=>m.toLowerCase()).replace(/\.$/,''):''}${c.fim?(c.inicio?' e termina ':' A responsabilidade termina ')+b_(c.fim).replace(/^[A-ZÀ-Ú]/,m=>m.toLowerCase()).replace(/\.$/,'')+'.':(c.inicio?'.':'')}`;
   },
   preview(c){
     return `<div class="dpb">Declaração de escopo</div><div class="dpx">${this.declaracao(c)}</div>
      <div class="dpb">Produtos e atividades incluídos</div>
-     <table><tr><th>Produto</th><th>Local</th><th>Atividades</th></tr>${c.produtos.map(p=>`<tr><td>${b_(p.produto)}</td><td>${b_(p.local)}</td><td>${b_(p.atividades)}</td></tr>`).join('')||'<tr><td colspan="3" class="mut">—</td></tr>'}</table>
+     <table><tr><th>Produto</th><th>Local</th><th>Atividades (ABNT/CB-054)</th><th>Descrição das atividades</th></tr>${c.produtos.map(p=>`<tr><td>${b_(p.produto)}</td><td>${b_(escLocal(p))}</td><td>${b_(Array.isArray(p.ativs)?p.ativs.join(', '):'')}</td><td>${b_(p.descricao!==undefined?p.descricao:p.atividades)}</td></tr>`).join('')||'<tr><td colspan="4" class="mut">—</td></tr>'}</table>
      <div class="dpb">Limites</div>
      <table><tr><th style="width:38%">Início da responsabilidade</th><td>${b_(c.inicio)}</td></tr><tr><th>Fim da responsabilidade</th><td>${b_(c.fim)}</td></tr><tr><th>Fora do SGS</th><td>${b_(c.fora)}</td></tr><tr><th>Contexto e partes interessadas considerados</th><td>${b_(c.consideracoes)}</td></tr>${c.obs?`<tr><th>Observações</th><td>${b_(c.obs)}</td></tr>`:''}</table>`;
   },
-  novoItem:()=>({id:novoId(),produto:'',local:'',atividades:''})
+  novoItem:()=>({id:novoId(),produto:'',cidade:'',uf:'',pais:'Brasil',ativs:[],descricao:''})
 };
 const docNome=ref=>'Documento '+TPL[ref].req+' – '+TPL[ref].titulo;
 const docPid=ref=>isProd(ref)?(cur&&cur.id):null;
@@ -2129,7 +2166,7 @@ async function carregarW(){
   if(!r.doc&&canEdit){await dstore.criar(ref,t.novo());r=await dstore.load(ref);}
   const {ver,vig,atual}=resumo(ref,r);
   Object.assign(W,{doc:r.doc,versoes:r.versoes,hist:r.hist,ver,vig,atual,c:atual?JSON.parse(JSON.stringify(atual.conteudo||{})):null,carregando:false,err:false});
-  if(W.c){const n=t.novo();Object.keys(n).forEach(k=>{if(W.c[k]===undefined)W.c[k]=n[k];});}
+  if(W.c){const n=t.novo();Object.keys(n).forEach(k=>{if(W.c[k]===undefined)W.c[k]=n[k];});if(t.ajustar)t.ajustar(W.c);}
   W.status=!r.doc?'Este documento ainda não foi iniciado.':wPode()?'Rascunho: as alterações são salvas automaticamente.':atual&&atual.estado==='em_revisao'?'Em revisão: para editar, volte para rascunho.':'Somente leitura.';
   const ids=[...new Set([].concat(r.versoes.flatMap(v=>[v.autor_id,v.revisor_id,v.aprovador_id]),r.hist.map(h=>h.usuario_id)).filter(Boolean))];
   try{W.pessoas=await dstore.pessoas(ids);}catch(e){W.pessoas={};}
@@ -2251,7 +2288,9 @@ async function wClick(e){
     return;
   }
   const ap=e.target.closest('[data-addprod]');
-  if(ap&&wPode()){const p=produtos.find(x=>x.id===ap.dataset.addprod);if(p){W.c.produtos.push({id:novoId(),produto:p.nome,local:[p.municipio,p.base].filter(Boolean).join(' · '),atividades:(p.atividades||[]).join(', ')});wSalvar();renderWS(true);}return;}
+  if(ap&&wPode()){const p=produtos.find(x=>x.id===ap.dataset.addprod);if(p){W.c.produtos.push(escItem(p));wSalvar();renderWS(true);}return;}
+  const at=e.target.closest('[data-ativ]');
+  if(at&&wPode()){const p=W.c.produtos[+at.dataset.ativ],n=at.dataset.nome;if(p){p.ativs=Array.isArray(p.ativs)?p.ativs:[];const k=p.ativs.indexOf(n);if(k<0)p.ativs.push(n);else p.ativs.splice(k,1);wSalvar();renderWS(true);}return;}
   const r=e.target.closest('[data-rm]');
   if(r&&wPode()){
     const ks=r.dataset.rm.split('.'),i=+ks.pop(),lista=getP(W.c,ks.join('.'));const it=lista&&lista[i];
