@@ -1072,6 +1072,16 @@ function build(def,parent,depth,idx){
   if(def.ref){const d=DOCS[def.ref];n.ref=def.ref;n.t=d.t;n.id='i_'+def.ref;n.k=d.type;n.norma=d.norma;leafOf[def.ref]=n;}
   else{n.t=def.t;n.id=def.id||(parent.id+'_'+idx);}
   n.num=def.num||'';
+  // Itens dentro de um requisito levam o número dele (pedido de Vagner, 09/12/2026).
+  // Subitens que a norma numera (ex.: 7.4.1) mantêm o número da norma; os demais
+  // recebem a numeração do mapa: "6.2 · 1". Documentos e registros mostram o requisito.
+  if(!n.num&&parent&&parent.k==='cl'&&/^\d/.test(parent.num||'')){
+    const m=n.t.match(/^(\d+(?:\.\d+)+)\s+(.*)$/),st=n.t.match(/^(\d+)\s*·\s*(.*)$/);
+    if(n.ref)n.num=parent.num;
+    else if(m){n.num=m[1];n.t=m[2];}
+    else if(st){n.num=parent.num+' · '+st[1];n.t=st[2];}
+    else{parent.ptn=(parent.ptn||0)+1;n.num=parent.num+' · '+parent.ptn;}
+  }
   n.pd=def.pd||null;
   nodes.push(n);byId[n.id]=n;
   (def.c||[]).forEach((cd,i)=>n.c.push(build(cd,n,depth+1,i)));
