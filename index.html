@@ -202,6 +202,14 @@ h1,h2,h3,p,ul,ol{margin:0}
 .box{border-radius:12px;padding:12px 14px;background:var(--accent-soft);max-width:62ch}
 .box.ex{background:var(--ex-bg);color:var(--ex-ink)}
 .box.tip{background:var(--doc-bg);color:var(--doc-ink)}
+.qd{border:1px solid var(--hair);border-radius:12px;overflow:hidden}
+.qd table{width:100%;border-collapse:collapse;font-size:13px;line-height:1.4}
+.qd thead th{background:var(--ink);color:var(--surface);text-align:left;padding:7px 10px;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.qd td{padding:8px 10px;border-top:1px solid var(--hair);vertical-align:top}
+.qd td:first-child{font-weight:600;width:34%}
+.qd td em{display:block;font-style:normal;color:var(--muted);font-size:12.5px;margin-top:3px}
+.qd tr.qg th{background:var(--accent-soft);text-align:left;padding:8px 10px;font-size:13px;border-top:1px solid var(--hair)}
+.qd tr.qg small{display:block;font-weight:400;color:var(--muted);font-size:12px}
 .box b{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px;opacity:.85}
 .rows{display:grid;gap:6px}
 .row{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--hair);border-radius:12px;padding:8px 10px;background:var(--surface)}
@@ -817,14 +825,27 @@ const TREE={
   d:'Antes de escrever qualquer regra, entenda o cenário em que a empresa opera e o que o SGS vai cobrir.',
   c:[
    {id:'c4_1',k:'cl',num:'4.1',t:'Entendimento do Contexto',
-    d:'A norma pede que a empresa determine as questões internas e externas que afetam sua capacidade de alcançar os resultados do SGS.',
-    how:['Liste o que há dentro da empresa: equipe, equipamentos, dinheiro, experiência, forma de trabalhar.','Liste o que vem de fora: leis, regras dos locais, clima, resgate e saúde da região, mercado.','Registre em uma folha simples e revise uma vez por ano ou quando algo mudar.'],
-    ex:'Interna: só 2 condutores têm primeiros socorros em área remota. Externa: o parque limita grupos a 10 pessoas e o hospital mais próximo fica a 90 minutos.',
+    d:'A norma pede que a empresa determine as questões internas e externas que afetam sua capacidade de alcançar os resultados do SGS. Em outras palavras: antes de planejar a segurança, a empresa olha para si mesma (o que ela tem e como trabalha) e para o ambiente onde opera (o que ela não controla, mas precisa enfrentar). É desse retrato que saem os riscos, as oportunidades e os objetivos de segurança.',
+    how:['Reúna quem conhece a operação: a direção, os condutores mais experientes e, se possível, um parceiro local (morador, guarda-parque, bombeiro).','Percorra o quadro de questões internas e externas tema por tema. Anote fatos concretos, com números, datas e distâncias, e não opiniões genéricas como "equipe boa".','Classifique cada fato na análise SWOT: interno que ajuda é força, interno que atrapalha é fraqueza, externo que ajuda é oportunidade, externo que atrapalha é ameaça.','Para cada item, escreva o efeito na segurança, o grau de impacto e uma ação sugerida. Essas ações viram objetivos de segurança no 6.2.','Decida se as mudanças climáticas são relevantes para a operação e registre a justificativa.','Revise uma vez por ano ou sempre que algo mudar: novo roteiro, nova lei, incidente, troca de equipe ou de fornecedor.'],
+    ex:'Uma operadora de cachoeirismo trabalha há 10 anos no mesmo rio e nunca registrou seu contexto. Numa tarde de verão, com céu azul no local, cai uma chuva forte na cabeceira, a 15 km dali. O rio sobe em poucos minutos com um grupo dentro do cânion.\n\nDuas questões estavam lá, mas ninguém tinha olhado para elas:\n• Interna: só um condutor sabia reconhecer os sinais de cabeça-d’água (competência da equipe).\n• Externa: não há sinal de celular no cânion e ninguém rio acima avisava sobre chuva (estrutura de comunicação da região).\n\nSe a análise do contexto tivesse levantado essas duas questões, a empresa teria treinado toda a equipe, combinado um aviso por rádio com um morador da cabeceira e definido no procedimento quando sair do cânion. É para isso que serve o 4.1: enxergar antes o que pode atrapalhar a segurança e transformar isso em ação.',
     tip:'No Brasil, o Guia ABNT/Sebrae lembra que o Decreto 7.381/2010 (art. 34) trata do sistema de gestão da segurança para quem comercializa turismo de aventura. Isso faz parte do seu contexto.',
     links:[L('c4_2','Quem está interessado também faz parte do contexto.'),L('c6_1_1','O contexto alimenta a escolha de riscos e oportunidades.'),L('c6_2','As ações do contexto viram objetivos de segurança.')],
     c:[
-     P('Questões Internas Pertinentes','O que há dentro da empresa e influencia a segurança: tamanho e experiência da equipe, equipamentos, recursos financeiros, cultura de segurança e procedimentos que já existem.'),
-     P('Questões Externas Pertinentes','O que vem de fora: legislação e normas, regras de parques e proprietários de áreas, clima e sazonalidade, estrutura de resgate e saúde da região, mercado e expectativas dos clientes.'),
+     P('Questões internas e externas','Questões internas estão dentro da empresa e sob o controle dela: dá para mudar com decisão, treinamento ou investimento. Questões externas vêm de fora: a empresa não consegue mudá-las, mas precisa se preparar para elas. Use o quadro como roteiro de conversa com a equipe. Cada fato levantado entra na análise SWOT do Documento 4.1.',{quadro:[
+      ['Internas','Dentro da empresa. Você controla.'],
+      ['Equipe','Quantos condutores há, que formação e experiência têm, se há rotatividade.','Só 2 de 6 condutores têm curso de resgate em área remota.'],
+      ['Equipamentos e estrutura','Estado, quantidade, vida útil e manutenção dos equipamentos; veículo de apoio.','Cordas compradas em 2019, sem registro de uso.'],
+      ['Recursos financeiros','Se há dinheiro para o mínimo de segurança e para as melhorias.','Na baixa temporada falta caixa para renovar EPIs.'],
+      ['Cultura e procedimentos','Se a equipe para a atividade quando algo não está seguro; se há procedimentos escritos e seguidos.','Cada condutor faz o briefing de um jeito, de memória.'],
+      ['Gestão e comunicação interna','Quem decide, como a informação circula, que meios de comunicação a equipe usa em campo.','Só o dono decide cancelar por causa do clima, e ele nem sempre está no local.'],
+      ['Externas','Fora da empresa. Você não controla, mas precisa responder.'],
+      ['Leis e normas','Leis federais, estaduais e municipais; normas ABNT da atividade.','Prefeitura passa a exigir alvará para operar na área.'],
+      ['Regras do local','Regras de Unidade de Conservação ou do dono da área: limite de grupo, horários, acessos.','O dono da área limita grupos a 12 pessoas e fecha às 17 h.'],
+      ['Clima e natureza','Chuva, cheias, calor, raios, estações do ano e o efeito das mudanças climáticas.','Chuva na cabeceira faz o rio subir em minutos.'],
+      ['Resgate e saúde','Distância do hospital, presença de SAMU e Bombeiros, sinal de celular.','Hospital a 60 minutos e trilha sem sinal de celular.'],
+      ['Mercado e clientes','Perfil do público, o que ele espera, concorrência e preço.','Crescem os grupos de escola, com crianças sem experiência.'],
+      ['Fornecedores e parceiros','Transporte, hospedagem e agências que vendem o passeio.','Agência parceira vende o passeio sem informar o esforço físico.']
+     ]}),
      D('d_contexto')]},
    {id:'c4_2',k:'cl',num:'4.2',t:'Partes Interessadas',
     d:'Quem pode afetar, ser afetado ou se sentir afetado pelas suas atividades, e o que cada um espera ou exige.',
@@ -1636,6 +1657,14 @@ function matrixHTML(){
   h+=`<p style="margin-top:8px;color:var(--muted);font-size:12.5px">Riscos de exemplo do Guia ABNT/Sebrae (rapel). Dica: mesmo com probabilidade baixa, trate como prioridade qualquer risco de consequência catastrófica.</p></div></div>`;
   return h;
 }
+function quadroHTML(q){
+  let h='<div class="sec"><h3>Quadro de questões internas e externas</h3><div class="qd"><table><thead><tr><th>Tema</th><th>O que olhar</th></tr></thead><tbody>';
+  q.forEach(r=>{
+    if(r.length===2)h+=`<tr class="qg"><th colspan="2">${esc(r[0])}<small>${esc(r[1])}</small></th></tr>`;
+    else h+=`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}<em>Exemplo: ${esc(r[2])}</em></td></tr>`;
+  });
+  return h+'</tbody></table></div></div>';
+}
 function crumbHTML(n){
   const cs=crumbs(n).filter(a=>a!==root);
   if(!cs.length)return '';
@@ -1662,6 +1691,7 @@ function renderPanel(n){
     h+=`<div class="chips">${pdc?`<span class="chip">${pdc}</span>`:''}${n.k==='ex'?'<span class="chip ex">Exemplo</span>':''}</div>`;
     h+=`<p class="lead">${esc(def.d||'')}</p>`;
     if(n.k==='ex')h=h.replace('<p class="lead">','<div class="sec"><div class="box ex">').replace(/<\/p>$/,'</div></div>');
+    if(def.quadro)h+=quadroHTML(def.quadro);
     h+=ol(def.how);
     h+=boxes(def);
     const dref=refDoReq(n.id);if(dref)h+=docBoxHTML(dref);
