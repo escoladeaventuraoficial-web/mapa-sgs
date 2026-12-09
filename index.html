@@ -734,7 +734,7 @@ const TREE={
     how:['Liste o que há dentro da empresa: equipe, equipamentos, dinheiro, experiência, forma de trabalhar.','Liste o que vem de fora: leis, regras dos locais, clima, resgate e saúde da região, mercado.','Registre em uma folha simples e revise uma vez por ano ou quando algo mudar.'],
     ex:'Interna: só 2 condutores têm primeiros socorros em área remota. Externa: o parque limita grupos a 10 pessoas e o hospital mais próximo fica a 90 minutos.',
     tip:'No Brasil, o Guia ABNT/Sebrae lembra que o Decreto 7.381/2010 (art. 34) trata do sistema de gestão da segurança para quem comercializa turismo de aventura. Isso faz parte do seu contexto.',
-    links:[L('c4_2','Quem está interessado também faz parte do contexto.'),L('c6_1_1','O contexto alimenta a escolha de riscos e oportunidades.')],
+    links:[L('c4_2','Quem está interessado também faz parte do contexto.'),L('c6_1_1','O contexto alimenta a escolha de riscos e oportunidades.'),L('c6_2','As ações do contexto viram objetivos de segurança.')],
     c:[
      P('Questões Internas Pertinentes','O que há dentro da empresa e influencia a segurança: tamanho e experiência da equipe, equipamentos, recursos financeiros, cultura de segurança e procedimentos que já existem.'),
      P('Questões Externas Pertinentes','O que vem de fora: legislação e normas, regras de parques e proprietários de áreas, clima e sazonalidade, estrutura de resgate e saúde da região, mercado e expectativas dos clientes.'),
@@ -743,7 +743,7 @@ const TREE={
     d:'Quem pode afetar, ser afetado ou se sentir afetado pelas suas atividades, e o que cada um espera ou exige.',
     how:['Pare e liste todos. Pense além do cliente e da família.','Para cada um, escreva o que espera ou exige de você.','Marque quais viram obrigação: lei, contrato ou regra do local.','Use a lista no escopo (4.3) e nos requisitos legais (6.1.3).'],
     ex:'Gestor da Unidade de Conservação: exige agendamento e respeito ao plano de manejo. Seguradora: exige a lista de participantes. Participante: espera equipamentos íntegros e condutor competente.',
-    links:[L('c4_3','As partes interessadas são citadas no escopo.'),L('c6_1_3','Parte dos requisitos delas é legal.'),L('c7_4','Define com quem você precisa se comunicar.')],
+    links:[L('c4_3','As partes interessadas são citadas no escopo.'),L('c6_2','Os requisitos das partes interessadas viram objetivos de segurança.'),L('c6_1_3','Parte dos requisitos delas é legal.'),L('c7_4','Define com quem você precisa se comunicar.')],
     c:[
      P('Identificação de Partes Relevantes','Participantes, equipe e condutores, terceirizados e fornecedores, proprietários das áreas, gestores de Unidades de Conservação, poder público municipal, bombeiros, SAMU, hospitais, grupos de busca e salvamento, seguradora e agências parceiras.'),
      P('Necessidades e Expectativas','O que cada parte espera ou exige: segurança, informação clara, cumprimento das regras do local, documentos, respeito à comunidade. As que são obrigatórias viram requisitos do SGS.'),
@@ -843,9 +843,9 @@ const TREE={
      D('d_legal')]},
    {id:'c6_2',k:'cl',num:'6.2',t:'Objetivos de Segurança e Plano',
     d:'Objetivos de segurança coerentes com a política, mensuráveis quando possível, monitorados, comunicados e atualizados, junto com o plano para alcançá-los. Devem ser mantidos como informação documentada.',
-    how:['Para cada compromisso da política, defina um objetivo e uma meta com prazo.','Coloque os tratamentos de risco do inventário no mesmo plano.','Para cada ação, anote responsável, recurso, prazo e situação.','Acompanhe com frequência e atualize o plano quando a operação mudar.'],
+    how:['Para cada compromisso da política, defina um objetivo e uma meta com prazo.','Use também o plano de ação do contexto (4.1) e os requisitos das partes interessadas (4.2): anote em cada objetivo de onde ele veio.','Coloque os tratamentos de risco do inventário no mesmo plano.','Para cada ação, anote responsável, recurso, prazo e situação.','Acompanhe com frequência e atualize o plano quando a operação mudar.'],
     tip:'Objetivo fácil demais mostra pouco compromisso e difícil demais desmotiva. Escolha algo que agregue valor e dê para medir.',
-    links:[L('c5_2','Os objetivos vêm da política.'),L('c6_1_2','Os tratamentos de risco entram no plano.'),L('c9_1','A situação do plano é monitorada.'),L('c7_1','O plano mostra de quais recursos você precisa.')],
+    links:[L('c5_2','Os objetivos vêm da política.'),L('c4_1','As ações do contexto (SWOT) viram objetivos.'),L('c4_2','Os requisitos das partes interessadas viram objetivos.'),L('c6_1_2','Os tratamentos de risco entram no plano.'),L('c9_1','A situação do plano é monitorada.'),L('c7_1','O plano mostra de quais recursos você precisa.')],
     c:[
      P('Objetivos mensuráveis (metas)','Meta é o objetivo com número e prazo. Exemplo: 100% dos condutores com primeiros socorros em dia até [mês/ano].'),
      P('Plano de ação: o quê, quem, quando','A norma pede: o que será feito, quais recursos, quem é o responsável, quando termina e como os resultados serão avaliados.'),
@@ -1072,6 +1072,16 @@ function build(def,parent,depth,idx){
   if(def.ref){const d=DOCS[def.ref];n.ref=def.ref;n.t=d.t;n.id='i_'+def.ref;n.k=d.type;n.norma=d.norma;leafOf[def.ref]=n;}
   else{n.t=def.t;n.id=def.id||(parent.id+'_'+idx);}
   n.num=def.num||'';
+  // Itens dentro de um requisito levam o número dele (pedido de Vagner, 09/12/2026).
+  // Subitens que a norma numera (ex.: 7.4.1) mantêm o número da norma; os demais
+  // recebem a numeração do mapa: "6.2 · 1". Documentos e registros mostram o requisito.
+  if(!n.num&&parent&&parent.k==='cl'&&/^\d/.test(parent.num||'')){
+    const m=n.t.match(/^(\d+(?:\.\d+)+)\s+(.*)$/),st=n.t.match(/^(\d+)\s*·\s*(.*)$/);
+    if(n.ref)n.num=parent.num;
+    else if(m){n.num=m[1];n.t=m[2];}
+    else if(st){n.num=parent.num+' · '+st[1];n.t=st[2];}
+    else{parent.ptn=(parent.ptn||0)+1;n.num=parent.num+' · '+parent.ptn;}
+  }
   n.pd=def.pd||null;
   nodes.push(n);byId[n.id]=n;
   (def.c||[]).forEach((cd,i)=>n.c.push(build(cd,n,depth+1,i)));
