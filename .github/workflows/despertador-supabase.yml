@@ -1,0 +1,71 @@
+# Despertador do banco Supabase (plano Free)
+# O Supabase Free pausa o projeto após ~7 dias sem atividade. Esta tarefa faz
+# uma consulta leve ao banco a cada 2 dias para mantê-lo ativo.
+#
+# Credenciais: usa os segredos do repositório SUPABASE_URL e SUPABASE_ANON_KEY,
+# se existirem. Se não existirem, lê a URL e a chave pública (anon) que o site
+# já publica no index.html. Nenhuma chave secreta (service_role) é usada.
+name: Despertador do banco Supabase
+
+on:
+  schedule:
+    - cron: "17 12 */2 * *"   # dias alternados, 12:17 UTC (09:17 em Brasília)
+  workflow_dispatch:
+  push:
+    branches-ignore: [main]
+    paths: [".github/workflows/despertador-supabase.yml"]
+
+permissions:
+  contents: read
+  actions: write   # para reativar este agendamento (o GitHub desliga após 60 dias sem commits)
+
+jobs:
+  consultar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: index.html
+          sparse-checkout-cone-mode: false
+
+      - name: Consulta leve ao banco
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${SUPABASE_URL}" ]; then
+            SUPABASE_URL=$(grep -oE "supabaseUrl:'[^']+'" index.html | head -1 | cut -d"'" -f2)
+          fi
+          if [ -z "${SUPABASE_ANON_KEY}" ]; then
+            SUPABASE_ANON_KEY=$(grep -oE "supabaseKey:'[^']+'" index.html | head -1 | cut -d"'" -f2)
+          fi
+          if [ -z "${SUPABASE_URL}" ] || [ -z "${SUPABASE_ANON_KEY}" ]; then
+            echo "::error::URL ou chave pública do Supabase não encontradas."; exit 1
+          fi
+          echo "::add-mask::${SUPABASE_ANON_KEY}"
+          # SELECT simples via API REST (passa pelo PostgreSQL). Com a chave
+          # pública, as regras de acesso devolvem lista vazia: nenhum dado sai.
+          for tentativa in 1 2 3; do
+            codigo=$(curl -sS -o resposta.txt -w '%{http_code}' --max-time 30 \
+              "${SUPABASE_URL}/rest/v1/produtos?select=id&limit=1" \
+              -H "apikey: ${SUPABASE_ANON_KEY}" \
+              -H "Authorization: Bearer ${SUPABASE_ANON_KEY}" || echo 000)
+            echo "Tentativa ${tentativa}: HTTP ${codigo}"
+            if [ "${codigo}" = "200" ]; then
+              echo "Banco ativo em $(date -u +%FT%TZ)."
+              echo "### Banco Supabase ativo (HTTP 200) em $(date -u '+%d/%m/%Y %H:%M UTC')" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "::error::O banco não respondeu (HTTP ${codigo}). Verifique se o projeto foi pausado no painel do Supabase."
+          head -c 300 resposta.txt || true
+          exit 1
+
+      - name: Manter o agendamento ligado
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${GITHUB_REPOSITORY}/actions/workflows/despertador-supabase.yml/enable" || true
