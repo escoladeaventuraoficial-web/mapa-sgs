@@ -379,6 +379,17 @@ h1,h2,h3,p,ul,ol{margin:0}
 .lbox{width:min(400px,100%);background:var(--surface);border:1px solid var(--hair);border-radius:20px;padding:28px 24px;display:grid;gap:14px;box-shadow:var(--shadow)}
 .lbox h1{font-size:22px;font-weight:700}
 .lsub{color:var(--muted);font-size:13px;margin-top:-10px}
+.lwrap{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:40px;align-items:center;width:min(1000px,100%);padding:0 8px;box-sizing:border-box;min-width:0}
+.lwel{display:grid;gap:14px;max-width:52ch}
+.lkick{font:600 12px/1 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.lwel h2{font-size:30px;line-height:1.15;font-weight:700}
+.lwlead{font-size:16px;line-height:1.55}
+.lwlist{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.lwlist li{position:relative;padding-left:22px;line-height:1.5;color:var(--muted)}
+.lwlist li b{color:var(--ink);font-weight:600}
+.lwlist li::before{content:"";position:absolute;left:4px;top:.55em;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.lwfoot{font-size:13.5px;color:var(--muted)}
+@media (max-width:860px){.lwrap{grid-template-columns:minmax(0,1fr);gap:20px;justify-items:center;box-sizing:border-box}.lwel{max-width:400px;width:100%}.lwel h2{font-size:24px}.lwlead{font-size:15px}}
 #lform,#pwform{display:grid;gap:12px}
 #pwform h2{font-size:18px}
 .lseg{display:grid;grid-template-columns:1fr 1fr;justify-self:stretch}
@@ -570,6 +581,18 @@ h1,h2,h3,p,ul,ol{margin:0}
 </style>
 
 <div id="login" hidden>
+ <div class="lwrap">
+ <section class="lwel" aria-labelledby="lweltit">
+  <p class="lkick">Escola de Aventura</p>
+  <h2 id="lweltit">Bem-vindo ao SGS Turismo</h2>
+  <p class="lwlead">Este é o ambiente da <b>Escola de Aventura</b> para construir o Sistema de Gestão da Segurança (SGS) de empresas de turismo de aventura, conforme a ABNT NBR ISO 21101, de forma organizada e passo a passo.</p>
+  <ul class="lwlist">
+   <li><b>Siga o mapa da norma.</b> Cada requisito explica o que fazer e mostra o que já foi feito e o que falta.</li>
+   <li><b>Preencha os documentos aqui mesmo.</b> Modelos e exemplos guiam o rascunho até a aprovação.</li>
+   <li><b>Tudo em um só lugar.</b> Versões, aprovações e evidências ficam guardadas e prontas para auditoria.</li>
+  </ul>
+  <p class="lwfoot">Entre com seu e-mail para continuar o SGS da sua empresa ou crie uma conta para começar.</p>
+ </section>
  <div class="lbox">
   <div class="logo" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></div>
   <h1>SGS Turismo</h1>
@@ -614,6 +637,7 @@ h1,h2,h3,p,ul,ol{margin:0}
    <p class="mut">Você vira o Responsável pelo SGS da empresa. O acesso começa depois que o administrador da plataforma liberar o cadastro.</p>
   </form>
   <button class="btn" id="lout" type="button" hidden>Sair e entrar com outro e-mail</button>
+ </div>
  </div>
 </div>
 
