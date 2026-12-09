@@ -45,17 +45,19 @@ jobs:
             echo "::error::URL ou chave pública do Supabase não encontradas."; exit 1
           fi
           echo "::add-mask::${SUPABASE_ANON_KEY}"
-          # SELECT simples via API REST (passa pelo PostgreSQL). Com a chave
-          # pública, as regras de acesso devolvem lista vazia: nenhum dado sai.
+          # SELECT simples via API REST, que chega ao PostgreSQL. A chave pública
+          # não tem permissão de leitura nesta tabela, então o banco responde
+          # "permission denied" (código 42501): prova que o banco está ligado,
+          # sem expor nenhum dado. HTTP 200 também é aceito.
           for tentativa in 1 2 3; do
             codigo=$(curl -sS -o resposta.txt -w '%{http_code}' --max-time 30 \
               "${SUPABASE_URL}/rest/v1/produtos?select=id&limit=1" \
               -H "apikey: ${SUPABASE_ANON_KEY}" \
               -H "Authorization: Bearer ${SUPABASE_ANON_KEY}" || echo 000)
             echo "Tentativa ${tentativa}: HTTP ${codigo}"
-            if [ "${codigo}" = "200" ]; then
+            if [ "${codigo}" = "200" ] || grep -q '"code":"42501"' resposta.txt; then
               echo "Banco ativo em $(date -u +%FT%TZ)."
-              echo "### Banco Supabase ativo (HTTP 200) em $(date -u '+%d/%m/%Y %H:%M UTC')" >> "$GITHUB_STEP_SUMMARY"
+              echo "### Banco Supabase ativo (HTTP ${codigo}) em $(date -u '+%d/%m/%Y %H:%M UTC')" >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi
             sleep 20
