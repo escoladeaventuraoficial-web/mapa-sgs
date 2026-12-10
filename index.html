@@ -490,6 +490,17 @@ h1,h2,h3,p,ul,ol{margin:0}
 .ativ:hover:not(:disabled){border-color:var(--accent)}
 .ativ[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
 .ativ:disabled{cursor:default}
+#ws textarea.poltx{min-height:220px;font-size:15px;line-height:1.6}
+.nf{border:1px solid var(--hair);border-left:4px solid var(--hair);border-radius:10px;padding:12px 14px;margin-bottom:10px}
+.nf.obr{border-left-color:var(--reg-solid)}.nf.ok{border-left-color:var(--ok)}
+.nf1{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.nfo{font:600 11px/1.2 var(--font-mono);color:var(--muted);background:var(--canvas);border:1px solid var(--hair);border-radius:6px;padding:2px 6px;white-space:nowrap}
+.nfs{font-size:12px;font-weight:700;border-radius:12px;padding:3px 10px;white-space:nowrap}
+.nfs.ok{background:var(--ok-soft);color:var(--ok)}.nfs.no{background:var(--reg-bg);color:var(--reg-ink)}.nfs.w{background:var(--doc-bg);color:var(--doc-ink)}
+.nfd{margin:6px 0 10px;color:var(--muted);font-size:13px}
+.nf2{display:grid;grid-template-columns:140px minmax(0,1fr);gap:10px}.nf2 .fld{margin-bottom:0}
+.nfh{font-size:14px;margin:18px 0 10px;color:var(--muted)}
+@media (max-width:860px){.nf2{grid-template-columns:1fr}}
 .wrow.c4{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.4fr) 36px}
 .wrow.whd{border-top:0;padding:4px 0;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .wrow>b{margin-top:8px;text-align:center}
@@ -2154,6 +2165,103 @@ TPL.d_escopo={
   },
   novoItem:()=>({id:novoId(),produto:'',cidade:'',uf:'',pais:'Brasil',ativs:[],descricao:''})
 };
+/* 5.2: Política de Segurança. O texto é escrito pela direção; o quadro "O que não pode faltar"
+   aponta, para cada item exigido pela norma, o trecho do texto que o atende.
+   Itens a) a d) e a divulgação seguem a estrutura do 5.2 da ABNT NBR ISO 21101:2014 (redação exata
+   pendente de verificação no texto autorizado da norma). Recomendações não contam como pendência. */
+const POL_ITENS=[
+  ['proposito','Apropriada ao propósito da empresa','Norma 5.2 a)','Fala das atividades que a empresa realmente opera (turismo de aventura, os produtos do escopo) e do que ela consegue cumprir.',true],
+  ['objetivos','Base para os objetivos de segurança','Norma 5.2 b)','Os compromissos podem virar objetivos e metas no requisito 6.2. Ex.: "equipe competente" vira "100% dos condutores com primeiros socorros em dia".',true],
+  ['requisitos','Compromisso de atender aos requisitos aplicáveis','Norma 5.2 c)','Leis, normas técnicas (ABNT), regras dos locais e o que as partes interessadas exigem (4.2).',true],
+  ['melhoria','Compromisso com a melhoria contínua do SGS','Norma 5.2 d)','A empresa se compromete a revisar e melhorar o sistema: aprender com incidentes, auditorias e opiniões dos clientes.',true],
+  ['socioamb','Responsabilidade socioambiental','Recomendação (Guia ABNT/Sebrae)','Respeito ao meio ambiente e às comunidades dos locais da operação.',false],
+  ['contexto','Ligada ao contexto e às partes interessadas','Boa prática','Responde às principais questões da análise de contexto (4.1) e ao que as partes interessadas esperam (4.2).',false],
+  ['honesta','Só promete o que a operação sustenta','Boa prática','Sem "risco zero" ou promessas que ninguém consegue comprovar numa auditoria.',false]
+];
+const POL_OBR=POL_ITENS.filter(x=>x[4]);
+const POL_ONDE=['Site','Redes sociais','Material de venda','Contrato ou termo do participante','Briefing antes da atividade','Mural da base','Ponto de apoio do produto'];
+const polModelo=()=>`A ${EMPRESA} oferece experiências de turismo de aventura na natureza e coloca a segurança de participantes, equipe e comunidade em primeiro lugar. Para isso, a direção assume os seguintes compromissos:
+
+1. Planejar e conduzir cada atividade identificando os perigos, avaliando e controlando os riscos, e suspender a atividade sempre que as condições não forem seguras.
+2. Atender à legislação, às normas técnicas de turismo de aventura da ABNT e às regras dos locais onde operamos.
+3. Manter uma equipe competente, treinada e com autoridade para decidir pela segurança.
+4. Informar os participantes com clareza sobre os riscos, os requisitos para participar e o que se espera deles.
+5. Estar preparada para emergências, com plano de atendimento e simulados periódicos.
+6. Respeitar o meio ambiente e as comunidades dos locais onde atuamos.
+7. Definir objetivos de segurança a partir destes compromissos e acompanhar seus resultados.
+8. Aprender com incidentes, quase acidentes, auditorias e a opinião dos clientes, para melhorar continuamente o Sistema de Gestão da Segurança.
+
+Esta política é comunicada a toda a equipe e está disponível aos participantes e às demais partes interessadas.`;
+const polIt=(c,k)=>(c.itens&&c.itens[k])||{};
+const polOk=(c,k)=>{const i=polIt(c,k);return i.ok==='Sim'&&!!(i.trecho||'').trim();};
+function polSinal(c,k,obr){
+  const i=polIt(c,k);
+  if(polOk(c,k))return '<span class="nfs ok">✓ Está no texto</span>';
+  if(i.ok==='Sim')return '<span class="nfs w">Falta indicar o trecho</span>';
+  if(i.ok==='Não')return obr?'<span class="nfs no">Não está no texto · não pode faltar</span>':'<span class="nfs w">Não incluído</span>';
+  return obr?'<span class="nfs no">Não pode faltar</span>':'<span class="nfs w">Recomendado</span>';
+}
+TPL.d_politica={
+  req:'5.2',titulo:'Política de Segurança',
+  get pergunta(){return `Quais compromissos a direção da ${EMPRESA} assume com a segurança?`;},
+  novo:()=>({texto:'',itens:{},assinadoPor:'',funcao:'',comunicacao:'',onde:[],ondeOutro:'',revisao:'Uma vez por ano, na análise crítica pela direção (9.3), ou antes, se houver mudança importante na operação.'}),
+  stats(c){
+    const ok=POL_OBR.filter(([k])=>polOk(c,k)).length;
+    const onde=(c.onde||[]).length||!!(c.ondeOutro||'').trim();
+    return{texto:!!(c.texto||'').trim(),ok,tot:POL_OBR.length,ass:!!(c.assinadoPor||'').trim(),com:!!(c.comunicacao||'').trim(),onde:!!onde};
+  },
+  progresso(c){const s=this.stats(c);return bar('Itens obrigatórios presentes no texto',s.ok,s.tot)+bar('Assinatura e divulgação',(s.ass?1:0)+(s.com?1:0)+(s.onde?1:0),3);},
+  pendencias(c){const s=this.stats(c);return [!s.texto?'Texto da política':'',
+    ...POL_OBR.filter(([k])=>!polOk(c,k)).map(([k,n])=>'Não pode faltar: '+n.charAt(0).toLowerCase()+n.slice(1)),
+    !s.ass?'Quem assina pela direção':'',!s.com?'Como a política é comunicada à equipe':'',!s.onde?'Onde a política fica disponível às partes interessadas':''].filter(Boolean);},
+  tabs:[
+    ['texto','Texto da política',c=>{const s=TPL.d_politica.stats(c);return `${s.ok}/${s.tot}`;},c=>{
+      const ed=wPode(),vazio=!(c.texto||'').trim();
+      const linha=([k,nome,orig,dica,obr])=>{const i=polIt(c,k),b='itens.'+k+'.';return `<div class="nf${obr?' obr':''}${polOk(c,k)?' ok':''}">
+        <div class="nf1"><div><b>${esc(nome)}</b> <span class="nfo">${esc(orig)}</span></div>${polSinal(c,k,obr)}</div>
+        <p class="nfd">${esc(dica)}</p>
+        <div class="nf2"><label class="fld">Está no texto?<select data-p="${b}ok" class="${i.ok?'':'empty'}">${opts(SIMNAO,i.ok,'Escolher')}</select></label>
+         <label class="fld">Trecho da política que atende<textarea rows="1" data-p="${b}trecho" placeholder="${ed?'Copie a frase ou indique o número do compromisso':''}">${b_(i.trecho)}</textarea></label></div></div>`;};
+      return `<p class="wsintro">Escreva a política com as palavras da direção: texto curto, frases diretas e só o que a ${EMPRESA} consegue cumprir. Depois, confira no quadro <b>O que não pode faltar</b>: para cada item, diga se está no texto e copie o trecho que o atende.</p>
+       <section class="wcard"><h2>${esc(TPL.d_politica.pergunta)}</h2>
+        ${ed&&vazio?`<p class="mut" style="margin:0 0 10px">Não sabe por onde começar? <button type="button" class="wadd" data-polmodelo>Começar com um texto-modelo</button> <small>(proposta do agente de IA, para a direção ajustar)</small></p>`:''}
+        <textarea class="poltx" rows="12" data-p="texto" placeholder="${ed?'A '+esc(EMPRESA)+' … (compromissos da direção com a segurança)':''}">${b_(c.texto)}</textarea></section>
+       <section class="wcard"><h2>O que não pode faltar</h2>
+        <p class="mut" style="margin:-4px 0 12px;font-size:13px">Os quatro primeiros são exigidos pela norma. Sem eles a política não atende ao 5.2. Os demais são recomendados. A divulgação, também exigida, fica na próxima etapa.</p>
+        ${POL_OBR.map(linha).join('')}
+        <h3 class="nfh">Recomendado</h3>
+        ${POL_ITENS.filter(x=>!x[4]).map(linha).join('')}
+        <p class="mut" style="margin:12px 0 0;font-size:12.5px">Base: ABNT NBR ISO 21101:2014, 5.2 (redação exata das alíneas pendente de verificação no texto autorizado da norma).</p></section>`;
+    }],
+    ['div','Assinatura e divulgação',c=>{const s=TPL.d_politica.stats(c);return ((s.ass?1:0)+(s.com?1:0)+(s.onde?1:0))+'/3';},c=>{
+      const ed=wPode(),sel=c.onde||[];
+      return `<p class="wsintro">A norma pede que a política seja documentada, comunicada dentro da empresa e esteja disponível às partes interessadas. A data e a versão entram sozinhas quando a primeira versão for aprovada.</p>
+       <section class="wcard"><h2>Quem assina pela direção</h2>
+        <div class="two"><label class="fld">Nome${'<input data-p="assinadoPor" value="'+b_(c.assinadoPor)+'" placeholder="'+(ed?'Quem responde pela empresa':'')+'">'}</label>
+        <label class="fld">Função na direção<input data-p="funcao" value="${b_(c.funcao)}" placeholder="${ed?'Ex.: sócio-diretor':''}"></label></div></section>
+       <section class="wcard"><h2>Comunicada à equipe <span class="nfo">Norma 5.2</span></h2>
+        <label class="fld">Como a equipe conhece a política<textarea rows="3" data-p="comunicacao" placeholder="${ed?'Ex.: apresentada na integração de cada novo condutor e relida na reunião de abertura da temporada; cópia no mural da base':''}">${b_(c.comunicacao)}</textarea></label></section>
+       <section class="wcard"><h2>Disponível às partes interessadas <span class="nfo">Norma 5.2</span></h2>
+        <div class="fld">Onde fica disponível <small>toque para marcar um ou mais</small>
+         <div class="ativs">${(ed?POL_ONDE.concat(sel.filter(a=>!POL_ONDE.includes(a))):sel).map(a=>`<button type="button" class="ativ" data-tog="onde" data-nome="${esc(a)}" aria-pressed="${sel.includes(a)}"${ed?'':' disabled'}>${esc(a)}</button>`).join('')||'<span class="mut">Nenhum local marcado</span>'}</div></div>
+        <label class="fld">Outro local ou observação<input data-p="ondeOutro" value="${b_(c.ondeOutro)}"></label></section>
+       <section class="wcard"><h2>Revisão</h2>
+        <label class="fld">Quando a política é revista<textarea rows="2" data-p="revisao">${b_(c.revisao)}</textarea></label></section>`;
+    }]
+  ],
+  preview(c){
+    const onde=[...(c.onde||[]),(c.ondeOutro||'').trim()].filter(Boolean).join(', ');
+    return `<div class="dpb">${esc(this.pergunta)}</div>
+     <div class="dpx" style="white-space:pre-wrap">${b_(c.texto)||'<span class="mut">texto a escrever</span>'}</div>
+     <table><tr><th style="width:38%">Assinado pela direção</th><td>${b_(c.assinadoPor)}${c.funcao?' – '+b_(c.funcao):''}</td></tr></table>
+     <div class="dpb">O que não pode faltar (ABNT NBR ISO 21101, 5.2)</div>
+     <table><tr><th>Item</th><th style="width:70px">No texto</th><th>Trecho que atende</th></tr>
+      ${POL_ITENS.filter(x=>x[4]||polIt(c,x[0]).ok).map(([k,n,o])=>{const i=polIt(c,k);return `<tr><td>${esc(n)}<br><small class="mut">${esc(o)}</small></td><td>${b_(i.ok)||'<span class="mut">a conferir</span>'}</td><td>${b_(i.trecho)}</td></tr>`;}).join('')}</table>
+     <div class="dpb">Divulgação e revisão</div>
+     <table><tr><th style="width:38%">Comunicada à equipe</th><td>${b_(c.comunicacao)}</td></tr><tr><th>Disponível às partes interessadas</th><td>${b_(onde)}</td></tr><tr><th>Revisão</th><td>${b_(c.revisao)}</td></tr></table>`;
+  },
+  novoItem:()=>({})
+};
 const docNome=ref=>'Documento '+TPL[ref].req+' – '+TPL[ref].titulo;
 const docPid=ref=>isProd(ref)?(cur&&cur.id):null;
 
@@ -2411,6 +2519,9 @@ async function wClick(e){
   }
   const ap=e.target.closest('[data-addprod]');
   if(ap&&wPode()){const p=produtos.find(x=>x.id===ap.dataset.addprod);if(p){W.c.produtos.push(escItem(p));wSalvar();renderWS(true);}return;}
+  const tg=e.target.closest('[data-tog]');
+  if(tg&&wPode()){const l=Array.isArray(W.c[tg.dataset.tog])?W.c[tg.dataset.tog]:(W.c[tg.dataset.tog]=[]),n=tg.dataset.nome,k=l.indexOf(n);if(k<0)l.push(n);else l.splice(k,1);wSalvar();renderWS(true);return;}
+  if(e.target.closest('[data-polmodelo]')&&wPode()){if(!(W.c.texto||'').trim()){W.c.texto=polModelo();wSalvar();renderWS(true);}return;}
   const at=e.target.closest('[data-ativ]');
   if(at&&wPode()){const p=W.c.produtos[+at.dataset.ativ],n=at.dataset.nome;if(p){p.ativs=Array.isArray(p.ativs)?p.ativs:[];const k=p.ativs.indexOf(n);if(k<0)p.ativs.push(n);else p.ativs.splice(k,1);wSalvar();renderWS(true);}return;}
   const r=e.target.closest('[data-rm]');
