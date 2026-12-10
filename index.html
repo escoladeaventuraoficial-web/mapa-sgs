@@ -1666,7 +1666,6 @@ function renderPanel(n){
     <div class="chips"><span class="chip ${d.type==='doc'?'must':'reg'}">${d.type==='doc'?'Documento':'Registro'}</span><span class="chip ${d.norma?'must':''}">${d.norma?'Exigido pela norma':'Recomendado'}</span>${c?`<span class="chip">Requisito ${esc(c.num)}</span>`:''}<span class="chip ${isProd(n.ref)?'prd':'emp'}">${isProd(n.ref)?'Do produto':'Da empresa'}</span></div>
     <p class="lead">${esc(d.p)}</p>
     ${TPL[n.ref]?docBoxHTML(n.ref):''}
-    <div class="sec"><h3>O que não pode faltar</h3><ul>${d.inc.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
     ${c?`<div class="sec"><h3>Faz parte de</h3><div class="links"><button class="lk" type="button" data-go="${c.id}"><span class="num">${esc(c.num)}</span><span><span class="t">${esc(c.t)}</span><span class="w">Abrir o requisito</span></span></button></div></div>`:''}`;
   }else{
     const def=n.def;
