@@ -772,7 +772,7 @@ const R=ref=>({k:'reg',ref});
 
 /* Documentos (têm versão e aprovação) e registros (provam que algo foi feito) */
 const DOCS={
- d_contexto:{t:'Análise de Contexto da Empresa',type:'doc',norma:false,cl:'c4_1',p:'Uma folha com o que, dentro e fora da empresa, ajuda ou atrapalha a operação segura.',inc:['Questões internas pertinentes','Questões externas pertinentes','Data e responsável pela última revisão']},
+ d_contexto:{t:'Análise de Contexto da Empresa',type:'doc',norma:false,cl:'c4_1',p:'Feito pelo método SWOT (FOFA): forças e fraquezas (dentro da empresa), oportunidades e ameaças (fora dela), cada uma com seu efeito na segurança.',inc:['Forças e fraquezas (internas)','Oportunidades e ameaças (externas)','Efeito na segurança e ação sugerida','Decisão sobre mudanças climáticas']},
  d_partes:{t:'Partes Interessadas e Requisitos',type:'doc',norma:false,cl:'c4_2',p:'Lista de quem é afetado pela sua operação e do que cada um espera ou exige.',inc:['Quem são: participantes, equipe, proprietários de áreas, gestores de Unidades de Conservação, poder público, resgate e saúde, seguradora, parceiros','O que cada parte espera ou exige','Como cada requisito é atendido']},
  d_escopo:{t:'Escopo do SGS',type:'doc',norma:true,cl:'c4_3',p:'Diz o que está dentro do SGS: atividades, produtos, locais e onde começa e termina a gestão da segurança. A norma exige que esteja documentado.',inc:['Atividades e produtos incluídos','Local de cada produto','Início e fim da responsabilidade de segurança','Partes interessadas consideradas','Data e versão']},
  d_politica:{t:'Política de Segurança',type:'doc',norma:true,cl:'c5_2',p:'Compromissos da direção com a segurança, em linguagem simples, documentada, comunicada à equipe e disponível às partes interessadas.',inc:['Compromisso de atender aos requisitos aplicáveis (leis e normas)','Compromisso com a melhoria contínua','Base para os objetivos de segurança','Assinatura da direção, data e versão']},
@@ -1666,7 +1666,6 @@ function renderPanel(n){
     <div class="chips"><span class="chip ${d.type==='doc'?'must':'reg'}">${d.type==='doc'?'Documento':'Registro'}</span><span class="chip ${d.norma?'must':''}">${d.norma?'Exigido pela norma':'Recomendado'}</span>${c?`<span class="chip">Requisito ${esc(c.num)}</span>`:''}<span class="chip ${isProd(n.ref)?'prd':'emp'}">${isProd(n.ref)?'Do produto':'Da empresa'}</span></div>
     <p class="lead">${esc(d.p)}</p>
     ${TPL[n.ref]?docBoxHTML(n.ref):''}
-    <div class="sec"><h3>O que não pode faltar</h3><ul>${d.inc.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
     ${c?`<div class="sec"><h3>Faz parte de</h3><div class="links"><button class="lk" type="button" data-go="${c.id}"><span class="num">${esc(c.num)}</span><span><span class="t">${esc(c.t)}</span><span class="w">Abrir o requisito</span></span></button></div></div>`:''}`;
   }else{
     const def=n.def;
