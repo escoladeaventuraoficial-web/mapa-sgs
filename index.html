@@ -516,6 +516,7 @@ h1,h2,h3,p,ul,ol{margin:0}
 .wrow .x{margin-top:6px;border:0;background:none;color:var(--muted);font-size:20px;cursor:pointer;border-radius:8px;padding:2px 6px}
 .wrow .x:hover{color:var(--reg-solid);background:var(--reg-bg)}.wrow .x.sure{font-size:11px;color:var(--reg-solid);font-weight:700}
 .wadd{margin-top:10px;border:1px dashed var(--hair);background:var(--canvas);color:var(--accent-ink);border-radius:10px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
+.wadd.big{display:grid;gap:2px;width:100%;text-align:center;padding:14px;font-size:15px;border-width:2px;border-color:var(--accent)}.wadd.big span{font-weight:400;font-size:12.5px;color:var(--muted)}.wadd.big:hover{background:var(--surface)}
 .wadd:hover{border-color:var(--accent);background:var(--accent-soft)}
 .wcard{background:var(--surface);border:1px solid var(--hair);border-radius:14px;padding:18px;margin-bottom:18px}
 .wcard h2{font-size:17px;margin:0 0 12px}
@@ -2210,8 +2211,8 @@ TPL.d_escopo={
           <div class="ativs">${(ed?ATIV_CB54.concat((p.ativs||[]).filter(a=>!ATIV_CB54.includes(a))):(p.ativs||[])).map(a=>`<button type="button" class="ativ" data-ativ="${i}" data-nome="${esc(a)}" aria-pressed="${(p.ativs||[]).includes(a)}"${ed?'':' disabled'}>${esc(a)}</button>`).join('')||'<span class="mut">Nenhuma atividade marcada</span>'}</div></div>
          <label class="fld">Descrição geral das atividades<textarea rows="2" data-p="${b}descricao" placeholder="${ed?'Ex.: descida de rapel em cachoeira de 20 m, seguida de banho no poço e subida pela escada de ferro':''}">${b_(p.descricao)}</textarea></label>
         </div>`;}).join('')}
-       ${wadd('produtos',{},'+ Adicionar produto')}
-       ${fora.length&&wPode()?`<p class="mut" style="margin:10px 0 0">Cadastrados na plataforma e fora desta lista: ${fora.map(p=>`<button type="button" class="wadd" style="margin:4px 4px 0 0" data-addprod="${esc(p.id)}">+ ${esc(p.nome)}</button>`).join('')}</p>`:''}
+       ${wPode()?`<button type="button" class="wadd big" data-add="produtos" data-attrs="{}"><b>+ Adicionar outro produto ao escopo</b><span>Um roteiro ou pacote que ainda não está na lista acima</span></button>`:''}
+       ${fora.length&&wPode()?`<p class="mut" style="margin:10px 0 0">Produtos já cadastrados na plataforma que ainda não estão no escopo. Toque para incluir: ${fora.map(p=>`<button type="button" class="wadd" style="margin:4px 4px 0 0" data-addprod="${esc(p.id)}">+ ${esc(p.nome)}</button>`).join('')}</p>`:''}
        <p class="mut" style="margin:12px 0 0;font-size:12.5px">Fonte da lista: ABNT/CB-054, Coletâneas de Normas Técnicas de Turismo de Aventura, outubro de 2026.</p></section>`;
     }],
     ['lim','Limites',c=>{const s=TPL.d_escopo.stats(c);return ((s.lim?1:0)+(s.inc?1:0))+'/2';},c=>{
@@ -2593,7 +2594,7 @@ async function wClick(e){
   if(a&&wPode()){
     const it=TPL[W.ref].novoItem(JSON.parse(a.dataset.attrs||'{}'),a.dataset.add);
     (W.c[a.dataset.add]=W.c[a.dataset.add]||[]).push(it);wSalvar();renderWS(true);
-    const inp=document.querySelector(`#ws [data-id="${it.id}"] textarea`);if(inp){inp.focus();inp.scrollIntoView({block:'center'});}
+    const inp=document.querySelector(`#ws [data-id="${it.id}"] input, #ws [data-id="${it.id}"] textarea`);if(inp){inp.focus();inp.scrollIntoView({block:'center'});}
     return;
   }
   if(e.target.closest('[data-escres]')&&wPode()){const r=escResumos();if(!r.fonte){wStatus('O 4.1 e o 4.2 ainda não foram iniciados.',true);return;}W.c.resumo41=r.r41;W.c.resumo42=r.r42;W.c.resumoFonte=r.fonte;wSalvar();renderWS(true);return;}
