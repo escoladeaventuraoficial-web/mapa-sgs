@@ -3102,15 +3102,28 @@ lf.addEventListener('submit',async e=>{
       const {data,error}=await sb.auth.signUp({email,password:senha,options:{emailRedirectTo:voltaUrl()}});
       if(error)throw error;
       if(data.session){location.reload();return;}
-      setLModo('entrar');$('#lemail').value=email;loginMsg(`Conta criada. Enviamos um e-mail para <b>${esc(email)}</b>: toque no link para confirmar e depois entre com a sua senha.`,'ok');
+      setLModo('entrar');$('#lemail').value=email;msgConfirmar(email,`Conta criada. Enviamos um e-mail para <b>${esc(email)}</b>: toque no link para confirmar e depois entre com a sua senha.`,'ok');
     }else{
       const {error}=await sb.auth.signInWithPassword({email,password:senha});
       if(error)throw error;
       location.reload();return;
     }
-  }catch(er){loginMsg(msgErroAuth(er),'err');}
+  }catch(er){
+    if(/email not confirmed/i.test((er&&er.message)||''))msgConfirmar(email,'Este e-mail ainda não foi confirmado. Abra a mensagem que enviamos e toque no link.','err');
+    else loginMsg(msgErroAuth(er),'err');
+  }
   b.disabled=false;
 });
+/* E-mail de confirmação não chegou (11/12/2026): dicas + botão para reenviar. */
+function msgConfirmar(email,topo,tipo){
+  loginMsg(`${topo}<br><small>Não chegou? Confira se o endereço acima está escrito certo e olhe as pastas Spam e Promoções. O remetente é <b>noreply@mail.app.supabase.io</b>.</small><br><button class="btn" type="button" id="lreenv">Reenviar e-mail de confirmação</button>`,tipo);
+  $('#lreenv').onclick=async()=>{
+    const bt=$('#lreenv');bt.disabled=true;
+    const {error}=await sb.auth.resend({type:'signup',email,options:{emailRedirectTo:voltaUrl()}});
+    if(error){loginMsg(msgErroAuth(error),'err');return;}
+    msgConfirmar(email,`Reenviamos o e-mail de confirmação para <b>${esc(email)}</b>. Pode levar alguns minutos.`,'ok');
+  };
+}
 $('#lesq').onclick=async()=>{
   const email=emailOk();if(!email)return;
   const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:voltaUrl()});
