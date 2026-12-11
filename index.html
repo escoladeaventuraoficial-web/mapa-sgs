@@ -495,10 +495,20 @@ h1,h2,h3,p,ul,ol{margin:0}
 .polex h3{font-size:14px;margin:16px 0 8px}
 .pm{border-radius:4px;padding:1px 3px;color:#1a1a1a;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .pm sup{font:700 10px/1 var(--font-mono);margin-left:3px;opacity:.75}
-.pm.a{background:#ffe08a}.pm.b{background:#c9e8ff}.pm.c{background:#ffd0b8}.pm.d{background:#d3f0c8}.pm.e{background:#e7d6ff}
+.pm.a{background:#ffe08a}.pm.b{background:#c9e8ff}.pm.c{background:#ffd0b8}.pm.d{background:#d3f0c8}.pm.e{background:#e7d6ff}.pm.f{background:#ffd6e7}
 .pleg{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:13.5px}.pleg li{line-height:1.5}
 #ws textarea.polred{min-height:300px;font-size:15px;line-height:1.6;background:var(--surface)}
 .poltx{line-height:1.6;font-size:15px}.poltx p{margin:0 0 10px}.poltx ol{margin:0 0 10px;padding-left:22px}.poltx li{margin-bottom:4px}
+.wrow.fx{grid-template-columns:44px minmax(0,1fr) minmax(0,1.3fr) 36px}
+.esctx p{margin:0 0 8px;line-height:1.6}.esctx ul{margin:0 0 12px;padding-left:20px}.esctx li{margin-bottom:6px;line-height:1.55}.esctx li b{margin-right:4px}.esctx .imptag{font-size:11.5px;padding:1px 7px;margin-left:4px;white-space:nowrap}
+.srcbar{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;margin:6px 0 10px;padding:10px 14px;border-radius:12px;background:var(--canvas);border:1px solid var(--hair);font-size:14px}.srcl{font:600 11px/1 var(--font-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.srcbar .mut{margin-left:auto;font-size:13px}
+.srow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 0;border-top:1px solid var(--hair)}.srow:first-of-type{border-top:0}.srow>b{margin-top:2px;text-align:center}
+.sq{font-weight:600;font-size:14.5px;line-height:1.4}.se{color:var(--muted);font-size:13px;line-height:1.45;margin-top:3px}
+.sa{display:flex;flex-direction:column;align-items:flex-end;gap:6px}.imptag{font-size:12px;font-weight:600;padding:3px 8px;border-radius:8px;background:var(--hair)}.ativ.pesa{font-size:12.5px;padding:5px 10px;white-space:nowrap}
+@media(max-width:640px){.srow{grid-template-columns:36px minmax(0,1fr)}.sa{grid-column:2;flex-direction:row;align-items:center;justify-content:flex-start}}
+.fxsug{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin-top:10px}
+.fxsug button{text-align:left;border:1px solid var(--hair);background:var(--surface);color:var(--ink);border-radius:12px;padding:10px 12px;font:inherit;cursor:pointer;display:grid;gap:4px}
+.fxsug button:hover{border-color:var(--accent)}.fxsug b{font-size:13.5px}.fxsug span{font-size:12.5px;color:var(--muted);line-height:1.4}
 .wrow.c4{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.4fr) 36px}
 .wrow.whd{border-top:0;padding:4px 0;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .wrow>b{margin-top:8px;text-align:center}
@@ -512,6 +522,7 @@ h1,h2,h3,p,ul,ol{margin:0}
 .wrow .x{margin-top:6px;border:0;background:none;color:var(--muted);font-size:20px;cursor:pointer;border-radius:8px;padding:2px 6px}
 .wrow .x:hover{color:var(--reg-solid);background:var(--reg-bg)}.wrow .x.sure{font-size:11px;color:var(--reg-solid);font-weight:700}
 .wadd{margin-top:10px;border:1px dashed var(--hair);background:var(--canvas);color:var(--accent-ink);border-radius:10px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
+.wadd.big{display:grid;gap:2px;width:100%;text-align:center;padding:14px;font-size:15px;border-width:2px;border-color:var(--accent)}.wadd.big span{font-weight:400;font-size:12.5px;color:var(--muted)}.wadd.big:hover{background:var(--surface)}
 .wadd:hover{border-color:var(--accent);background:var(--accent-soft)}
 .wcard{background:var(--surface);border:1px solid var(--hair);border-radius:14px;padding:18px;margin-bottom:18px}
 .wcard h2{font-size:17px;margin:0 0 12px}
@@ -547,7 +558,7 @@ h1,h2,h3,p,ul,ol{margin:0}
   .wsn{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--hair);padding:8px}
   .wsn button{flex:none;padding:8px 10px}.wsn button span{white-space:nowrap}
   .wsm{padding:16px}
-  .wrow,.wrow.c5,.wrow.c4,.wrow.pi{grid-template-columns:36px minmax(0,1fr) 36px;row-gap:8px}
+  .wrow,.wrow.c5,.wrow.c4,.wrow.pi,.wrow.fx{grid-template-columns:36px minmax(0,1fr) 36px;row-gap:8px}
   .wrow.c4>label{grid-column:1/3}
   .wrow>label{grid-column:2}.wrow>.x{grid-column:3;grid-row:1}
   .wrow>.trio{grid-column:2}.trio em.hd{display:block;font-style:normal;font-size:11.5px;font-weight:600;color:var(--muted)}.trio label{grid-template-columns:78px minmax(0,1fr)}
@@ -2114,14 +2125,114 @@ function escNorm(p){
   delete p.local;delete p.atividades;return p;
 }
 const escLocal=p=>{const c=p.cidade!==undefined?[p.cidade,p.uf].filter(x=>(x||'').trim()).join(' – '):(p.local||'');return [c,p.pais&&norm(p.pais)!=='brasil'?p.pais:''].filter(Boolean).join(', ');};
+/* O que fica fora do SGS: sugestões tiradas de escopos de outras empresas (exemplos enviados por Vagner em 11/12/2026). Toque adiciona a linha já com a justificativa, para ajustar. */
+const FORA_SUG=[
+ ['Atividades realizadas por terceiros, que a empresa não vende nem autoriza','Não estão sob gestão, supervisão ou controle da empresa.'],
+ ['Atividades que a empresa não oferece (por exemplo, tirolesa ou acampamento)','Não fazem parte dos produtos da empresa. Se forem oferecidas, entram no escopo depois da avaliação de riscos.'],
+ ['Transporte do participante até o ponto de encontro e depois do encerramento, quando feito por conta própria ou por terceiros','A empresa não opera nem contrata esse deslocamento.'],
+ ['Hospedagem, alimentação e outros serviços não vendidos pela empresa','São contratados pelo participante diretamente com outros fornecedores.'],
+ ['Acesso ao local por propriedades vizinhas ou por acessos externos','A empresa não controla quem chega por áreas que não estão sob sua responsabilidade.'],
+ ['Estacionamento fora da área da empresa','A empresa não consegue definir nem fiscalizar as condições de segurança e circulação desse local.'],
+ ['Estruturas, manutenção e sinalização de áreas de terceiros (parques, propriedades)','São responsabilidade do dono ou gestor da área. A empresa avalia as condições antes de usar e pode mudar o roteiro, suspender ou cancelar.'],
+ ['Atuação dos serviços públicos de emergência e saúde (bombeiros, SAMU)','Seguem protocolos próprios. A empresa mantém contatos e procedimentos para acioná-los e facilitar o atendimento (PAE).']
+];
+const escFora=c=>(c.exclusoes||[]).filter(x=>(x.item||'').trim());
 const escAtivs=p=>Array.isArray(p.ativs)&&p.ativs.length?p.ativs.join(', '):(p.atividades||'');
+/* O que a gestão da segurança cobre dentro dos limites (listas "o escopo abrange" dos exemplos de Vagner, 11/12/2026) */
+const ESC_INCLUI=['Atendimento, reservas e informações prévias ao participante','Recepção e briefing de segurança','Condução e acompanhamento da atividade','Equipamentos e estruturas usados na atividade','Transporte oferecido pela empresa','Monitoramento das condições (clima, trilha, água)','Resposta a emergências','Registro de incidentes e quase acidentes','Competência e treinamento da equipe','Avaliação e melhoria contínua da segurança'];
+/* Estrutura do exemplo do Guia de Implementação ABNT/Sebrae (seção 1.3, Requisito 4.3): quem, atividades,
+   produtos e local, início e fim da gestão da segurança, partes interessadas. "O que fica fora" vem dos exemplos de Vagner. */
+const ESC_MARCAS={
+  a:['Quem','A empresa responsável pelo SGS.'],
+  b:['Atividades','Os tipos de atividade, pela lista do CB-054.'],
+  c:['Produtos e local','Cada produto e onde ele acontece.'],
+  d:['Início e fim','Em que momento a gestão da segurança começa e termina.'],
+  e:['O que fica fora','Com o motivo, em poucas palavras.'],
+  f:['Partes interessadas','Os públicos considerados no SGS (vêm do 4.2).']
+};
+const escExemplo=()=>[
+  ['A '],[EMPRESA,'a'],[' tem em seu Escopo do Sistema de Gestão da Segurança '],['a operação das atividades de caminhada e técnicas verticais (rapel),','b'],[' '],
+  ['especificamente no produto Cachoeira do Vale, realizado na Fazenda Santa Clara, área privada no município de Pedra Alta – RS.','c'],[' '],
+  ['A gestão da segurança começa no primeiro contato com o cliente, quando ele recebe as informações da atividade e informa suas condições de saúde, e termina no retorno ao ponto de encontro, depois do registro de saída.','d'],[' '],
+  ['Ficam fora do SGS o deslocamento do participante até o ponto de encontro, quando feito por conta própria, e a hospedagem, porque a empresa não os opera nem contrata.','e'],[' '],
+  ['Em nosso Sistema de Gestão da Segurança, consideramos partes interessadas os participantes, nossos condutores, o proprietário da fazenda, o Corpo de Bombeiros e a prefeitura de Pedra Alta.','f']
+];
+const escExHTML=()=>`<p>${escExemplo().map(([t,k])=>k?`<mark class="pm ${k}" title="${esc(ESC_MARCAS[k][0])}">${esc(t)}<sup>${k}</sup></mark>`:esc(t)).join('')}</p>`;
+const escExBox=(titulo,html,nota)=>`<section class="wcard polex"><div class="polexh"><h2>${titulo}</h2><span class="mut">${nota||'Só para consulta. Não entra no documento.'}</span></div><div class="poltx">${html}</div></section>`;
+const minus=s=>(s||'').trim().replace(/^[A-ZÀ-Ú](?![A-ZÀ-Ú])/,m=>m.toLowerCase()).replace(/[.;]\s*$/,'');
+/* texto da declaração montado com o que foi preenchido (ponto de partida para o responsável editar) */
+function escDeclTexto(c){
+  const ps=c.produtos.filter(p=>(p.produto||'').trim());
+  const at=[...new Set(ps.flatMap(p=>p.ativs||[]))].map(a=>a.charAt(0).toLowerCase()+a.slice(1));
+  const lista=v=>v.length>1?v.slice(0,-1).join(', ')+' e '+v[v.length-1]:v.join('');
+  let t=`A ${EMPRESA} tem em seu Escopo do Sistema de Gestão da Segurança a operação ${at.length?(at.length>1?'das atividades de ':'da atividade de ')+lista(at):'de [atividades]'}, especificamente ${ps.length>1?'nos produtos ':'no produto '}${ps.length?lista(ps.map(p=>p.produto.trim()+(escLocal(p)?' ('+escLocal(p)+')':''))):'[produtos e local]'}.`;
+  if((c.inicio||'').trim()||(c.fim||'').trim())t+=` A gestão da segurança começa ${minus(c.inicio)||'[início]'} e termina ${minus(c.fim)||'[fim]'}.`;
+  if((c.inclui||[]).length)t+=` Estão incluídos: ${c.inclui.map(x=>minus(x)).join('; ')}.`;
+  const fx=escFora(c);if(fx.length)t+=` Ficam fora do SGS: ${fx.map(x=>minus(x.item)).join('; ')}, conforme as justificativas deste documento.`;
+  const pts=((ESC_SRC.d_partes&&ESC_SRC.d_partes.c&&ESC_SRC.d_partes.c.partes)||[]).map(p=>(p.parte||'').trim()).filter(Boolean);
+  if(pts.length)t+=` Em nosso Sistema de Gestão da Segurança, consideramos partes interessadas: ${lista(pts)}.`;
+  return t;
+}
+/* 4.1 e 4.2 no escopo: o conteúdo vem sempre do documento de origem (versão vigente; sem vigente, a mais recente).
+   O 4.3 só guarda quais itens pesam no escopo (ids) e a versão de origem. Para mudar o conteúdo, edita-se o 4.1 ou o 4.2. */
+const ESC_SRC={};
+async function escFonte(ref){
+  try{const r=await dstore.load(ref);const v=r.versoes.find(x=>x.estado==='vigente')||r.versoes.filter(x=>['rascunho','em_revisao','aprovado'].includes(x.estado)).pop()||null;
+    ESC_SRC[ref]=v?{versao:v.versao,estado:v.estado,c:v.conteudo}:{vazio:true};}
+  catch(e){console.error(e);ESC_SRC[ref]={erro:true};}
+}
+function escFontes(){
+  const falta=['d_contexto','d_partes'].filter(r=>ESC_SRC[r]===undefined);
+  if(!falta.length)return;
+  falta.forEach(r=>ESC_SRC[r]=null);
+  Promise.all(falta.map(escFonte)).then(()=>{
+    if(!W||W.ref!=='d_escopo')return;
+    const f={};['d_contexto','d_partes'].forEach(r=>{const s=ESC_SRC[r];if(s&&s.versao)f[r]=s.versao+' ('+(ESTADOS[s.estado]||s.estado)+')';});
+    if(wPode()&&JSON.stringify(f)!==JSON.stringify(W.c.fontes||{})){W.c.fontes=f;wSalvar();}
+    renderWS(true);
+  });
+}
+const escFonteTxt=(ref,c)=>{const s=ESC_SRC[ref];return s===null||s===undefined?'Carregando…':s.erro?'Não foi possível carregar':s.vazio?'Ainda não iniciado':`${docNome(ref)} · versão ${s.versao} (${ESTADOS[s.estado]||s.estado})`;};
+/* 4.1 e 4.2 em texto corrido, só leitura, montado a partir do documento de origem */
+const fim=t=>(t||'').trim().replace(/[.;:]\s*$/,'');
+const ESC_Q={F:'Como forças internas, que ajudam a operação segura, a empresa conta com',W:'Como fraquezas internas, que precisam de atenção, foram identificadas',O:'No ambiente externo, as oportunidades para a segurança são',T:'As ameaças externas à operação segura são'};
+function escTxt41(){
+  const s=ESC_SRC.d_contexto;if(!s||!s.c)return `<p class="mut">${esc(escFonteTxt('d_contexto'))}</p>`;
+  const its=s.c.itens||[],k=s.c.clima||{};
+  const par=QUADS.map(([q])=>{const v=its.map((it,i)=>[it,i]).filter(([it])=>it.fator===q&&(it.questao||'').trim());if(!v.length)return '';
+    return `<p>${ESC_Q[q].replace('a empresa','a '+esc(EMPRESA))}:</p><ul>${v.map(([it,i])=>`<li><b>${numF(s.c,i)}</b> ${b_(fim(it.questao))}${(it.efeito||'').trim()?'. Efeito na segurança: '+b_(minus(it.efeito)):''}${(it.acao||'').trim()?'. Ação prevista: '+b_(minus(it.acao)):''}.${it.impacto?` <span class="imptag">impacto ${esc(it.impacto.toLowerCase())}</span>`:''}</li>`).join('')}</ul>`;}).join('');
+  const cl=k.relevante?`<p><b>Mudanças climáticas.</b> A ${esc(EMPRESA)} ${norm(k.relevante)==='sim'?'considera':'não considera'} as mudanças climáticas uma questão relevante.${(k.justificativa||'').trim()?' '+b_(k.justificativa.trim()):''}</p>`:'';
+  return `<p>A análise do contexto da ${esc(EMPRESA)} foi feita pelo método SWOT (FOFA) e reúne ${its.length} ${its.length===1?'questão':'questões'} que podem ajudar ou atrapalhar a operação segura.</p>`+par+cl;
+}
+function escTxt42(){
+  const s=ESC_SRC.d_partes;if(!s||!s.c)return `<p class="mut">${esc(escFonteTxt('d_partes'))}</p>`;
+  const v=(s.c.partes||[]).filter(p=>(p.parte||'').trim()),k=s.c.clima||{};
+  return `<p>A ${esc(EMPRESA)} identificou ${v.length} ${v.length===1?'parte interessada':'partes interessadas'} que podem influenciar a segurança da operação ou ser afetadas por ela:</p><ul>`+
+   v.map((p,i)=>{const r=[];
+     if((p.requisitos||'').trim())r.push('Espera ou exige: '+b_(minus(p.requisitos)));
+     if((p.influencia||'').trim())r.push('Pode influenciar: '+b_(minus(p.influencia)));
+     if((p.afetadaPos||'').trim())r.push('Ganha com uma operação segura: '+b_(minus(p.afetadaPos)));
+     if((negP(p)||'').trim())r.push('Pode ser prejudicada: '+b_(minus(negP(p))));
+     return `<li><b>P${i+1} ${b_(p.parte.trim())}.</b> ${r.map(x=>x+'.').join(' ')}${p.impacto?` <span class="imptag">impacto ${esc(p.impacto.toLowerCase())}</span>`:''}</li>`;}).join('')+'</ul>'+
+   (k.relevante?`<p><b>Mudanças climáticas.</b> ${norm(k.relevante)==='sim'?'Há':'Não há'} partes interessadas com requisitos ligados às mudanças climáticas.${(k.quais||'').trim()?' '+b_(k.quais.trim()):''}</p>`:'');
+}
+const escSrcBar=ref=>`<div class="srcbar"><span class="srcl">Vem de</span><b>${esc(escFonteTxt(ref))}</b><span class="mut">Só leitura. Para mudar, edite o documento de origem.</span></div>`;
+function escCtxPrev(c){
+  escFontes();const f=c.fontes||{};
+  const ft=(ref)=>`<div class="dpx mut" style="font-size:12px">Fonte: ${docNome(ref)}${f[ref]?', versão '+esc(f[ref]):''}</div>`;
+  return `<div class="dpx esctx"><b>4.1 Contexto da organização</b>${escTxt41()}</div>${ft('d_contexto')}<div class="dpx esctx"><b>4.2 Partes interessadas</b>${escTxt42()}</div>${ft('d_partes')}`;
+}
 TPL.d_escopo={
   req:'4.3',titulo:'Escopo do SGS',
-  novo:()=>({produtos:produtos.filter(p=>!p.exemplo).map(escItem),inicio:'',fim:'',fora:'',consideracoes:'',obs:''}),
-  ajustar(c){(c.produtos||[]).forEach(escNorm);},
-  stats(c){const v=c.produtos;return{tot:v.length,ok:v.filter(p=>(p.produto||'').trim()&&escLocal(p).trim()&&(escAtivs(p)||'').trim()).length,lim:!!((c.inicio||'').trim()&&(c.fim||'').trim()),cons:!!(c.consideracoes||'').trim()};},
-  progresso(c){const s=this.stats(c);return bar('Produtos com local e atividades',s.ok,s.tot)+bar('Início e fim da responsabilidade',s.lim?1:0,1)+bar('Contexto e partes consideradas',s.cons?1:0,1);},
-  pendencias(c){const s=this.stats(c);return [!s.tot?'Nenhum produto no escopo':'',s.ok<s.tot?pl(s.tot-s.ok,'produto sem local ou atividades','produtos sem local ou atividades'):'',!s.lim?'Início e fim da responsabilidade de segurança':'',!s.cons?'Como o contexto (4.1) e as partes interessadas (4.2) foram considerados':''].filter(Boolean);},
+  novo:()=>({produtos:produtos.filter(p=>!p.exemplo).map(escItem),inicio:'',fim:'',inclui:[],areas:'',exclusoes:[],fontes:{},declaracao:'',obs:''}),
+  ajustar(c){(c.produtos||[]).forEach(escNorm);
+    /* o antigo campo de texto "fora" vira a primeira linha da tabela */
+    if(!Array.isArray(c.exclusoes))c.exclusoes=[];
+    if((c.fora||'').trim()&&!c.exclusoes.length)c.exclusoes.push({id:novoId(),item:c.fora.trim(),justificativa:''});
+    delete c.fora;delete c.resumo41;delete c.resumo42;delete c.resumoFonte;delete c.pesa41;delete c.pesa42;},
+  stats(c){const v=c.produtos,t=x=>!!(x||'').trim();return{tot:v.length,ok:v.filter(p=>t(p.produto)&&escLocal(p).trim()&&(escAtivs(p)||'').trim()).length,lim:t(c.inicio)&&t(c.fim),inc:(c.inclui||[]).length>0||t(c.areas),fx:escFora(c).length,fxj:escFora(c).filter(x=>t(x.justificativa)).length,res:!!(ESC_SRC.d_contexto&&ESC_SRC.d_contexto.c)&&!!(ESC_SRC.d_partes&&ESC_SRC.d_partes.c),cons:t(c.consideracoes),dec:t(c.declaracao)};},
+  progresso(c){const s=this.stats(c);return bar('Produtos com local e atividades',s.ok,s.tot)+bar('Limites',(s.lim?1:0)+(s.inc?1:0),2)+bar('O que fica fora, com justificativa',s.fxj,Math.max(s.fx,1))+bar('Declaração do escopo',s.dec?1:0,1);},
+  pendencias(c){const s=this.stats(c);return [!s.tot?'Nenhum produto no escopo':'',s.ok<s.tot?pl(s.tot-s.ok,'produto sem local ou atividades','produtos sem local ou atividades'):'',!s.lim?'Início e fim da responsabilidade de segurança':'',!s.inc?'O que a gestão da segurança cobre dentro dos limites':'',!s.fx?'O que fica fora do SGS e a justificativa':'',s.fxj<s.fx?pl(s.fx-s.fxj,'item fora do SGS sem justificativa','itens fora do SGS sem justificativa'):'',,!s.dec?'Texto da declaração do escopo':''].filter(Boolean);},
   tabs:[
     ['prod','Produtos e atividades',c=>{const s=TPL.d_escopo.stats(c);return `${s.ok}/${s.tot}`;},c=>{
       const fora=produtos.filter(p=>!p.exemplo&&!c.produtos.some(x=>norm(x.produto||'')===norm(p.nome)));
@@ -2137,31 +2248,65 @@ TPL.d_escopo={
           <div class="ativs">${(ed?ATIV_CB54.concat((p.ativs||[]).filter(a=>!ATIV_CB54.includes(a))):(p.ativs||[])).map(a=>`<button type="button" class="ativ" data-ativ="${i}" data-nome="${esc(a)}" aria-pressed="${(p.ativs||[]).includes(a)}"${ed?'':' disabled'}>${esc(a)}</button>`).join('')||'<span class="mut">Nenhuma atividade marcada</span>'}</div></div>
          <label class="fld">Descrição geral das atividades<textarea rows="2" data-p="${b}descricao" placeholder="${ed?'Ex.: descida de rapel em cachoeira de 20 m, seguida de banho no poço e subida pela escada de ferro':''}">${b_(p.descricao)}</textarea></label>
         </div>`;}).join('')}
-       ${wadd('produtos',{},'+ Adicionar produto')}
-       ${fora.length&&wPode()?`<p class="mut" style="margin:10px 0 0">Cadastrados na plataforma e fora desta lista: ${fora.map(p=>`<button type="button" class="wadd" style="margin:4px 4px 0 0" data-addprod="${esc(p.id)}">+ ${esc(p.nome)}</button>`).join('')}</p>`:''}
+       ${wPode()?`<button type="button" class="wadd big" data-add="produtos" data-attrs="{}"><b>+ Adicionar outro produto ao escopo</b><span>Um roteiro ou pacote que ainda não está na lista acima</span></button>`:''}
+       ${fora.length&&wPode()?`<p class="mut" style="margin:10px 0 0">Produtos já cadastrados na plataforma que ainda não estão no escopo. Toque para incluir: ${fora.map(p=>`<button type="button" class="wadd" style="margin:4px 4px 0 0" data-addprod="${esc(p.id)}">+ ${esc(p.nome)}</button>`).join('')}</p>`:''}
        <p class="mut" style="margin:12px 0 0;font-size:12.5px">Fonte da lista: ABNT/CB-054, Coletâneas de Normas Técnicas de Turismo de Aventura, outubro de 2026.</p></section>`;
     }],
-    ['lim','Limites',c=>{const s=TPL.d_escopo.stats(c);return (s.lim?1:0)+(s.cons?1:0)+'/2';},c=>
-      `<p class="wsintro">Diga onde começa e onde termina a responsabilidade da empresa pela segurança, o que fica de fora e como o contexto e as partes interessadas foram considerados.</p>
-       <section class="wcard">
-        <div class="two"><label class="fld">A responsabilidade pela segurança começa…<textarea rows="3" data-p="inicio" placeholder="Ex.: no encontro com o participante no ponto de partida">${b_(c.inicio)}</textarea></label>
-        <label class="fld">… e termina<textarea rows="3" data-p="fim" placeholder="Ex.: no retorno ao ponto de partida, ao fim da atividade">${b_(c.fim)}</textarea></label></div>
-        <label class="fld">O que fica fora do SGS <small>(por exemplo, transporte feito por terceiros, hospedagem)</small><textarea rows="2" data-p="fora">${b_(c.fora)}</textarea></label>
-        <label class="fld">Como o contexto (4.1) e as partes interessadas (4.2) foram considerados<textarea rows="3" data-p="consideracoes">${b_(c.consideracoes)}</textarea></label>
-        <label class="fld">Observações<textarea rows="2" data-p="obs">${b_(c.obs)}</textarea></label></section>`]
+    ['lim','Limites',c=>{const s=TPL.d_escopo.stats(c);return ((s.lim?1:0)+(s.inc?1:0))+'/2';},c=>{
+      const ed=wPode(),sel=c.inclui||[];
+      return `<p class="wsintro">Defina a fronteira do SGS: onde começa e onde termina a responsabilidade da ${EMPRESA} pela segurança, e o que a gestão cobre nesse caminho. O que ficar do lado de fora vai para a próxima etapa.</p>
+       <section class="wcard"><h2>Onde começa e onde termina</h2>
+        <div class="two"><label class="fld">A responsabilidade pela segurança começa…<textarea rows="3" data-p="inicio" placeholder="${ed?'Ex.: no primeiro contato com o cliente, quando ele recebe as informações da atividade e informa suas condições de saúde':''}">${b_(c.inicio)}</textarea></label>
+        <label class="fld">… e termina<textarea rows="3" data-p="fim" placeholder="${ed?'Ex.: no retorno ao ponto de encontro, depois do registro de saída':''}">${b_(c.fim)}</textarea></label></div></section>
+       <section class="wcard"><h2>O que a gestão da segurança cobre</h2><p class="mut" style="margin:-6px 0 8px;font-size:13px">Toque para marcar tudo o que a empresa faz ou controla dentro desses limites.</p>
+        <div class="ativs">${(ed?ESC_INCLUI.concat(sel.filter(a=>!ESC_INCLUI.includes(a))):sel).map(a=>`<button type="button" class="ativ" data-tog="inclui" data-nome="${esc(a)}" aria-pressed="${sel.includes(a)}"${ed?'':' disabled'}>${esc(a)}</button>`).join('')||'<span class="mut">Nada marcado</span>'}</div>
+        <label class="fld" style="margin:14px 0 0">Áreas e estruturas incluídas<textarea rows="2" data-p="areas" placeholder="${ed?'Ex.: base de apoio, trilha de acesso de 1,5 km, cachoeira e poço, escada de ferro e estacionamento interno':''}">${b_(c.areas)}</textarea></label></section>`;
+    }],
+    ['fora','O que fica fora',c=>{const s=TPL.d_escopo.stats(c);return `${s.fxj}/${s.fx}`;},c=>{
+      const v=c.exclusoes||[],n=v.length,ed=wPode(),tem=new Set(v.map(x=>norm(x.item||'')));
+      const sug=FORA_SUG.map((x,k)=>[x,k]).filter(([x])=>!tem.has(norm(x[0])));
+      return `<p class="wsintro">Uma linha para cada atividade, área ou serviço que fica fora do SGS, com o motivo. Deixe claro o que a ${EMPRESA} não controla, para não prometer segurança onde não tem como garantir.</p>
+       <section class="wq P"><header><h2>Fora do SGS</h2><span>${n} ${n===1?'item':'itens'}</span></header>
+       <div class="wrow fx whd"><span>Nº</span><span>O que fica fora</span><span>Justificativa</span><span></span></div>
+       ${v.map((x,i)=>`<div class="wrow fx" data-id="${esc(x.id)}"><b class="tg2">E${i+1}</b>
+         <label><em>O que fica fora</em>${wta('exclusoes.'+i+'.item',x.item,'Atividade, área ou serviço')}</label>
+         <label><em>Justificativa</em>${wta('exclusoes.'+i+'.justificativa',x.justificativa,'Por que fica fora do SGS')}</label>
+         ${wrm('exclusoes.'+i)}</div>`).join('')||(ed?'':'<p class="mut">Nenhum item informado.</p>')}
+       ${wadd('exclusoes',{},'+ Adicionar item')}</section>
+       ${ed&&sug.length?`<section class="wcard polex"><div class="polexh"><h2>Exemplos comuns</h2><span class="mut">Toque para adicionar já com a justificativa e depois ajuste ao seu caso.</span></div>
+         <div class="fxsug">${sug.map(([x,k])=>`<button type="button" data-addfx="${k}"><b>+ ${esc(x[0])}</b><span>${esc(x[1])}</span></button>`).join('')}</div></section>`:''}`;
+    }],
+    ['ctx','Contexto e partes interessadas',c=>TPL.d_escopo.stats(c).res?'✓':'—',c=>{
+      escFontes();
+      return `<p class="wsintro">O que já foi feito no 4.1 e no 4.2 aparece aqui em texto, completo e só para leitura. Não é preciso preencher nada nesta etapa: o texto entra no documento do escopo e se atualiza sozinho quando o 4.1 ou o 4.2 mudar.</p>
+       ${escSrcBar('d_contexto')}<section class="wcard esctx"><h2>Contexto da organização</h2>${escTxt41()}</section>
+       ${escSrcBar('d_partes')}<section class="wcard esctx"><h2>Partes interessadas</h2>${escTxt42()}</section>`;
+    }],
+    ['dec','Declaração do escopo',c=>TPL.d_escopo.stats(c).dec?'✓':'0/1',c=>{
+      const ed=wPode();
+      escFontes();
+      return `<p class="wsintro">A declaração é o texto que resume o escopo e abre o documento. É ela que o auditor lê primeiro. Leia o exemplo e repare nas partes destacadas: elas não podem faltar. Depois, toque em <b>Montar com o que foi preenchido</b> e ajuste o texto com as suas palavras.</p>
+       ${escExBox('Exemplo',escExHTML()+`<ul class="pleg">${Object.entries(ESC_MARCAS).map(([k,[n,d]])=>`<li><mark class="pm ${k}">${esc(n)}<sup>${k}</sup></mark> ${esc(d)}</li>`).join('')}</ul><p class="mut" style="margin:10px 0 0;font-size:12.5px">Modelo baseado no exemplo do Guia de Implementação ABNT/Sebrae (seção 1.3, Requisito 4.3). Nomes e locais fictícios. O Guia lembra que o escopo pode ser ilustrado com mapa ou croqui.</p>`)}
+       <section class="wcard"><div class="polexh"><h2>Declaração do escopo da ${esc(EMPRESA)}</h2>${ed?`<button type="button" class="wadd" style="margin:0" data-escdec="1">Montar com o que foi preenchido</button>`:''}</div>
+        <textarea class="polred" rows="9" style="margin-top:12px" data-p="declaracao" placeholder="${ed?'Escreva aqui a declaração do escopo ou monte a partir das etapas anteriores.':''}">${b_(c.declaracao)}</textarea></section>
+       <section class="wcard"><h2>Observações</h2><textarea rows="2" data-p="obs">${b_(c.obs)}</textarea></section>`;
+    }]
   ],
-  declaracao(c){
-    const ps=c.produtos.filter(p=>(p.produto||'').trim());
-    return `O Sistema de Gestão da Segurança da ${EMPRESA} abrange ${ps.length?'os produtos de turismo de aventura '+ps.map(p=>`<b>${b_(p.produto)}</b>${escLocal(p)?' ('+b_(escLocal(p))+')':''}`).join(', '):'<span class="mut">os produtos a definir</span>'}, incluindo as atividades neles realizadas.${c.inicio?' A responsabilidade pela segurança começa '+b_(c.inicio).replace(/^[A-ZÀ-Ú]/,m=>m.toLowerCase()).replace(/\.$/,''):''}${c.fim?(c.inicio?' e termina ':' A responsabilidade termina ')+b_(c.fim).replace(/^[A-ZÀ-Ú]/,m=>m.toLowerCase()).replace(/\.$/,'')+'.':(c.inicio?'.':'')}`;
-  },
+  declaracao(c){return (c.declaracao||'').trim()?b_(c.declaracao):'<span class="mut">A declaração ainda não foi escrita.</span>';},
   preview(c){
-    return `<div class="dpb">Declaração de escopo</div><div class="dpx">${this.declaracao(c)}</div>
-     <div class="dpb">Produtos e atividades incluídos</div>
+    const t=x=>(x||'').trim();
+    return `<div class="dpb">Declaração do escopo</div><div class="dpx" style="white-space:pre-line">${this.declaracao(c)}</div>
+     <div class="dpb">1. Produtos e atividades incluídos</div>
      <table><tr><th>Produto</th><th>Local</th><th>Atividades (ABNT/CB-054)</th><th>Descrição das atividades</th></tr>${c.produtos.map(p=>`<tr><td>${b_(p.produto)}</td><td>${b_(escLocal(p))}</td><td>${b_(Array.isArray(p.ativs)?p.ativs.join(', '):'')}</td><td>${b_(p.descricao!==undefined?p.descricao:p.atividades)}</td></tr>`).join('')||'<tr><td colspan="4" class="mut">—</td></tr>'}</table>
-     <div class="dpb">Limites</div>
-     <table><tr><th style="width:38%">Início da responsabilidade</th><td>${b_(c.inicio)}</td></tr><tr><th>Fim da responsabilidade</th><td>${b_(c.fim)}</td></tr><tr><th>Fora do SGS</th><td>${b_(c.fora)}</td></tr><tr><th>Contexto e partes interessadas considerados</th><td>${b_(c.consideracoes)}</td></tr>${c.obs?`<tr><th>Observações</th><td>${b_(c.obs)}</td></tr>`:''}</table>`;
+     <div class="dpb">2. Limites</div>
+     <table><tr><th style="width:38%">Início da responsabilidade</th><td>${b_(c.inicio)}</td></tr><tr><th>Fim da responsabilidade</th><td>${b_(c.fim)}</td></tr><tr><th>O que a gestão da segurança cobre</th><td>${(c.inclui||[]).map(esc).join('; ')}</td></tr><tr><th>Áreas e estruturas incluídas</th><td>${b_(c.areas)}</td></tr></table>
+     <div class="dpb">3. O que fica fora do SGS e a justificativa</div>
+     <table><tr><th style="width:36px">Nº</th><th style="width:38%">Fica fora do SGS</th><th>Justificativa</th></tr>${(c.exclusoes||[]).map((x,i)=>`<tr><td><b>E${i+1}</b></td><td>${b_(x.item)}</td><td>${b_(x.justificativa)}</td></tr>`).join('')||'<tr><td colspan="3" class="mut">—</td></tr>'}</table>
+     <div class="dpb">4. Contexto e partes interessadas considerados</div>
+     ${escCtxPrev(c)}
+     ${t(c.obs)?`<div class="dpb">Observações</div><div class="dpx">${b_(c.obs)}</div>`:''}`;
   },
-  novoItem:()=>({id:novoId(),produto:'',cidade:'',uf:'',pais:'Brasil',ativs:[],descricao:''})
+  novoItem:(a,lista)=>lista==='exclusoes'?{id:novoId(),item:a.item||'',justificativa:a.justificativa||''}:({id:novoId(),produto:'',cidade:'',uf:'',pais:'Brasil',ativs:[],descricao:''})
 };
 const POL_ONDE=['Site','Redes sociais','Material de venda','Contrato ou termo do participante','Briefing antes da atividade','Mural da base'];
 /* 5.2: Política de Segurança. O responsável redige a política num espaço em branco.
@@ -2478,11 +2623,14 @@ async function wClick(e){
   const tb=e.target.closest('[data-tab]');if(tb){W.tab=tb.dataset.tab;renderWS();return;}
   const a=e.target.closest('[data-add]');
   if(a&&wPode()){
-    const it=TPL[W.ref].novoItem(JSON.parse(a.dataset.attrs||'{}'));
+    const it=TPL[W.ref].novoItem(JSON.parse(a.dataset.attrs||'{}'),a.dataset.add);
     (W.c[a.dataset.add]=W.c[a.dataset.add]||[]).push(it);wSalvar();renderWS(true);
-    const inp=document.querySelector(`#ws [data-id="${it.id}"] textarea`);if(inp){inp.focus();inp.scrollIntoView({block:'center'});}
+    const inp=document.querySelector(`#ws [data-id="${it.id}"] input, #ws [data-id="${it.id}"] textarea`);if(inp){inp.focus();inp.scrollIntoView({block:'center'});}
     return;
   }
+  if(e.target.closest('[data-escdec]')&&wPode()){W.c.declaracao=escDeclTexto(W.c);wSalvar();renderWS(true);return;}
+  const af=e.target.closest('[data-addfx]');
+  if(af&&wPode()){const x=FORA_SUG[+af.dataset.addfx];if(x){(W.c.exclusoes=W.c.exclusoes||[]).push({id:novoId(),item:x[0],justificativa:x[1]});wSalvar();renderWS(true);}return;}
   const ap=e.target.closest('[data-addprod]');
   if(ap&&wPode()){const p=produtos.find(x=>x.id===ap.dataset.addprod);if(p){W.c.produtos.push(escItem(p));wSalvar();renderWS(true);}return;}
   const tg=e.target.closest('[data-tog]');
