@@ -490,6 +490,16 @@ h1,h2,h3,p,ul,ol{margin:0}
 .ativ:hover:not(:disabled){border-color:var(--accent)}
 .ativ[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
 .ativ:disabled{cursor:default}
+.evt{font-size:14px;margin:18px 0 6px}
+.evb{border-top:1px solid var(--hair);padding:10px 0}
+.evh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.evup{cursor:pointer}
+.evl{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:8px}
+.ev{margin:0;position:relative;border:1px solid var(--hair);border-radius:10px;overflow:hidden;background:var(--surface)}
+.ev img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--canvas)}
+.ev figcaption{font-size:12px;line-height:1.45;padding:6px 8px}
+.ev .x{position:absolute;top:4px;right:4px;background:rgba(255,255,255,.9);border:0;border-radius:8px;font-size:18px;padding:0 7px;cursor:pointer}
+.dp .dpev{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.dp .ev{border-color:#000;border-radius:0}
 .nfo{font:600 11px/1.2 var(--font-mono);color:var(--muted);background:var(--canvas);border:1px solid var(--hair);border-radius:6px;padding:2px 6px;white-space:nowrap}
 .polex{background:var(--canvas)}.polexh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.polexh span{font-size:13px}
 .polex h3{font-size:14px;margin:16px 0 8px}
@@ -1255,7 +1265,7 @@ let cur=null;                        // produto aberto
 let doneProd={};
 let sb=null,usuario=null,papel=null;
 const FUNDADORA='00000000-0000-4000-8000-000000000001';   // Trilhas do Sul
-let empresa=null,minhas=[],adminPlat=false;              // empresa aberta, empresas da pessoa, administrador da plataforma
+let empresa=null,minhas=[],adminPlat=false,meuNome='';              // empresa aberta, empresas da pessoa, administrador da plataforma
 const K_EMPRESA='sgs-empresa-atual';
 let canEdit=true;
 function prodDone(id){return doneByProd[id]||{};}
@@ -2185,10 +2195,92 @@ const polExemplo=()=>[
   [['Esta política é '],['comunicada a toda a equipe e está disponível aos participantes e às demais partes interessadas.','e']]
 ];
 const polExHTML=()=>polExemplo().map(p=>`<p>${p.map(([t,k])=>k?`<mark class="pm ${k}" title="${esc(POL_MARCAS[k][0])}">${esc(t)}<sup>${k}</sup></mark>`:esc(t)).join('')}</p>`).join('');
+/* ---- evidências em foto (ex.: onde a política fica disponível) ----
+   Cada foto guarda: a data em que foi tirada (lida dos dados EXIF da própria foto; se a foto não
+   tiver, a data do arquivo, marcada como tal), a data em que foi inserida (registrada pelo servidor
+   no Supabase), quem inseriu e o código SHA-256 do arquivo original. As duas datas também ficam
+   gravadas numa faixa na própria imagem. Arquivos no bucket privado "documentos", na pasta da empresa;
+   remover a foto do documento não apaga o arquivo (o Storage não tem regra de exclusão). */
+function exifData(buf){
+  try{
+    const v=new DataView(buf);if(v.getUint16(0)!==0xFFD8)return null;
+    let o=2;
+    while(o<v.byteLength-4){
+      const m=v.getUint16(o),len=v.getUint16(o+2);
+      if(m===0xFFE1&&v.getUint32(o+4)===0x45786966){
+        const t=o+10,le=v.getUint16(t)===0x4949,u16=p=>v.getUint16(t+p,le),u32=p=>v.getUint32(t+p,le);
+        const str=(p,n)=>{let s='';for(let i=0;i<n-1;i++)s+=String.fromCharCode(v.getUint8(t+p+i));return s;};
+        const ifd=(p,want)=>{const n=u16(p),r={};for(let i=0;i<n;i++){const e=p+2+i*12,tag=u16(e);if(want.includes(tag)){const cnt=u32(e+4);r[tag]=tag===0x8769?u32(e+8):str(cnt>4?u32(e+8):e+8,cnt);}}return r;};
+        const i0=ifd(u32(4),[0x8769,0x0132]);
+        const ex=i0[0x8769]?ifd(i0[0x8769],[0x9003]):{};
+        const s=ex[0x9003]||i0[0x0132];
+        const k=s&&s.match(/^(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d):(\d\d)/);
+        if(!k||k[1]==='0000')return null;
+        return new Date(+k[1],k[2]-1,+k[3],+k[4],+k[5],+k[6]).toISOString();
+      }
+      if((m&0xFF00)!==0xFF00||m===0xFFDA)break;
+      o+=2+len;
+    }
+  }catch(e){}
+  return null;
+}
+async function sha256(buf){try{const h=await crypto.subtle.digest('SHA-256',buf);return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('');}catch(e){return '';}}
+/* reduz a foto (até 1600 px) e grava as datas numa faixa embaixo da imagem */
+function fotoCarimbada(file,linhas){
+  return new Promise((ok,erro)=>{
+    const url=URL.createObjectURL(file),img=new Image();
+    img.onload=()=>{
+      const k=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight)),w=Math.round(img.naturalWidth*k),h=Math.round(img.naturalHeight*k);
+      const fs=Math.max(14,Math.round(w/50)),fx=Math.round(fs*1.5)*linhas.length+Math.round(fs*.8);
+      const cv=document.createElement('canvas');cv.width=w;cv.height=h+fx;const g=cv.getContext('2d');
+      g.drawImage(img,0,0,w,h);g.fillStyle='#111';g.fillRect(0,h,w,fx);g.fillStyle='#ffd400';g.font=`600 ${fs}px sans-serif`;g.textBaseline='top';
+      linhas.forEach((l,i)=>g.fillText(l,Math.round(fs*.6),h+Math.round(fs*.4)+i*Math.round(fs*1.5),w-fs));
+      URL.revokeObjectURL(url);cv.toBlob(b=>b?ok(b):erro(new Error('Não foi possível preparar a imagem.')),'image/jpeg',.82);
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);erro(new Error('Este arquivo não é uma imagem que o navegador consiga abrir.'));};
+    img.src=url;
+  });
+}
+const blobDataURL=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b);});
+const EVURL={};   // caminho no Storage -> endereço assinado temporário
+async function evidEnviar(file,onde){
+  const buf=await file.arrayBuffer();
+  const exif=exifData(buf);
+  const tirada=exif||(file.lastModified?new Date(file.lastModified).toISOString():null);
+  const fonte=exif?'foto':file.lastModified?'arquivo':'';
+  const agora=new Date().toISOString();
+  const quem=REMOTO?meuNome||(usuario&&usuario.email)||'':'Você (modo local)';
+  const blob=await fotoCarimbada(file,[
+    `Tirada em: ${tirada?fmtDH(tirada):'sem data'}${fonte==='arquivo'?' (data do arquivo)':''}`,
+    `Inserida em: ${fmtDH(agora)}${quem?' por '+quem:''} · ${EMPRESA} · ${docNome(W.ref)}`]);
+  const ev={id:novoId(),onde,nome:file.name||'foto',tirada,tiradaFonte:fonte,inserida:agora,inseridaPor:quem,hash:await sha256(buf)};
+  if(REMOTO){
+    const pasta=`${empresa.id}/evidencias/${TPL[W.ref].req}/v${W.ver.id}`,arq=ev.id+'.jpg';
+    const r=await sb.storage.from('documentos').upload(pasta+'/'+arq,blob,{contentType:'image/jpeg',upsert:false});
+    if(r.error)throw r.error;
+    ev.path=pasta+'/'+arq;
+    try{const l=await sb.storage.from('documentos').list(pasta,{search:arq});const f=l.data&&l.data.find(x=>x.name===arq);if(f&&f.created_at){ev.inserida=f.created_at;ev.inseridaServidor=true;}}catch(e){}
+  }else ev.src=await blobDataURL(blob);
+  return ev;
+}
+function evidSrc(e){return e.src&&/^data:image\/jpeg;base64,/.test(e.src)?e.src:EVURL[e.path]||'';}
+async function evidCarregar(){
+  if(!REMOTO||!sb)return;
+  const faltam=[...document.querySelectorAll('#ws img[data-evp]')].map(i=>i.dataset.evp).filter(p=>!EVURL[p]);
+  if(faltam.length){try{const r=await sb.storage.from('documentos').createSignedUrls([...new Set(faltam)],3600);(r.data||[]).forEach(x=>{if(x.signedUrl)EVURL[x.path]=x.signedUrl;});}catch(e){console.error(e);}}
+  document.querySelectorAll('#ws img[data-evp]').forEach(i=>{const u=EVURL[i.dataset.evp];if(u&&i.src!==u)i.src=u;});
+}
+const evidLegenda=e=>`<b>Tirada:</b> ${e.tirada?fmtDH(e.tirada):'sem data'}${e.tiradaFonte==='arquivo'?' <small>(data do arquivo; a foto não tem a data gravada)</small>':''}<br><b>Inserida:</b> ${fmtDH(e.inserida)}${e.inseridaPor?' por '+esc(e.inseridaPor):''}`;
+const evidImg=e=>`<img alt="Evidência: ${esc(e.onde)}" ${e.path?`data-evp="${esc(e.path)}" src="${esc(EVURL[e.path]||'')}"`:`src="${evidSrc(e)}"`}>`;
+function evidBloco(c,onde){
+  const ed=wPode(),l=(c.evid||[]).map((e,i)=>[e,i]).filter(([e])=>e.onde===onde);
+  return `<div class="evb"><div class="evh"><b>${esc(onde)}</b>${ed?`<label class="wadd evup">+ Foto como evidência<input type="file" accept="image/*" data-evup="${esc(onde)}" data-nosave hidden></label>`:''}</div>
+   ${l.length?`<div class="evl">${l.map(([e,i])=>`<figure class="ev">${evidImg(e)}<figcaption>${evidLegenda(e)}</figcaption>${wrm('evid.'+i)}</figure>`).join('')}</div>`:`<p class="mut" style="margin:4px 0 0;font-size:13px">Nenhuma foto ainda.</p>`}</div>`;
+}
 TPL.d_politica={
   req:'5.2',titulo:'Política de Segurança',
   get pergunta(){return `Quais compromissos a direção da ${EMPRESA} assume com a segurança?`;},
-  novo:()=>({texto:'',assinadoPor:'',funcao:'',comunicacao:'',onde:[],ondeOutro:'',revisao:'Uma vez por ano, na análise crítica pela direção (9.3), ou antes, se houver mudança importante na operação.'}),
+  novo:()=>({texto:'',evid:[],assinadoPor:'',funcao:'',comunicacao:'',onde:[],ondeOutro:'',revisao:'Uma vez por ano, na análise crítica pela direção (9.3), ou antes, se houver mudança importante na operação.'}),
   stats(c){const onde=(c.onde||[]).length||!!(c.ondeOutro||'').trim();return{texto:!!(c.texto||'').trim(),ass:!!(c.assinadoPor||'').trim(),com:!!(c.comunicacao||'').trim(),onde:!!onde};},
   progresso(c){const s=this.stats(c);return bar('Política redigida',s.texto?1:0,1)+bar('Assinatura e divulgação',(s.ass?1:0)+(s.com?1:0)+(s.onde?1:0),3);},
   pendencias(c){const s=this.stats(c);return [!s.texto?'Texto da política':'',!s.ass?'Quem assina pela direção':'',!s.com?'Como a política é comunicada à equipe':'',!s.onde?'Onde a política fica disponível':''].filter(Boolean);},
@@ -2214,7 +2306,9 @@ TPL.d_politica={
         <textarea rows="2" data-p="comunicacao" placeholder="${ed?'Ex.: apresentada na integração de cada condutor e relida na abertura da temporada':''}">${b_(c.comunicacao)}</textarea></section>
        <section class="wcard"><h2>Onde fica disponível</h2><p class="mut" style="margin:-6px 0 8px;font-size:13px">Toque para marcar um ou mais.</p>
          <div class="ativs">${(ed?POL_ONDE.concat(sel.filter(a=>!POL_ONDE.includes(a))):sel).map(a=>`<button type="button" class="ativ" data-tog="onde" data-nome="${esc(a)}" aria-pressed="${sel.includes(a)}"${ed?'':' disabled'}>${esc(a)}</button>`).join('')||'<span class="mut">Nenhum local marcado</span>'}</div>
-        <label class="fld" style="margin:12px 0 0">Outro local<input data-p="ondeOutro" value="${b_(c.ondeOutro)}"></label></section>
+        <label class="fld" style="margin:12px 0 0">Outro local<input data-p="ondeOutro" value="${b_(c.ondeOutro)}"></label>
+        ${(()=>{const locais=[...sel,...((c.ondeOutro||'').trim()?[c.ondeOutro.trim()]:[])];const orf=[...new Set((c.evid||[]).map(e=>e.onde).filter(o=>!locais.includes(o)))];
+          return locais.length||orf.length?`<h3 class="evt">Evidências em foto</h3><p class="mut" style="margin:0 0 10px;font-size:13px">Tire ou escolha uma foto de cada local mostrando a política. A data em que a foto foi tirada e a data em que foi inserida ficam registradas e gravadas na própria imagem.</p>${locais.concat(orf).map(o=>evidBloco(c,o)).join('')}`:'';})()}</section>
        <section class="wcard"><h2>Quando é revista</h2><textarea rows="2" data-p="revisao">${b_(c.revisao)}</textarea></section>`;
     }]
   ],
@@ -2223,7 +2317,7 @@ TPL.d_politica={
     return `<div class="dpb">${esc(this.pergunta)}</div>
      <div class="dpx" style="white-space:pre-wrap">${b_(c.texto)||'<span class="mut">política a redigir</span>'}${(c.assinadoPor||'').trim()?`\n\n<b>${b_(c.assinadoPor)}</b>${c.funcao?'\n'+b_(c.funcao):''}`:''}</div>
      <div class="dpb">Divulgação e revisão</div>
-     <table><tr><th style="width:38%">Comunicada à equipe</th><td>${b_(c.comunicacao)}</td></tr><tr><th>Disponível às partes interessadas</th><td>${b_(onde)}</td></tr><tr><th>Revisão</th><td>${b_(c.revisao)}</td></tr></table>`;
+     <table><tr><th style="width:38%">Comunicada à equipe</th><td>${b_(c.comunicacao)}</td></tr><tr><th>Disponível às partes interessadas</th><td>${b_(onde)}</td></tr>${(c.evid||[]).length?`<tr><th>Evidências</th><td><div class="evl dpev">${c.evid.map(e=>`<figure class="ev">${evidImg(e)}<figcaption><b>${esc(e.onde)}</b><br>${evidLegenda(e)}</figcaption></figure>`).join('')}</div></td></tr>`:''}<tr><th>Revisão</th><td>${b_(c.revisao)}</td></tr></table>`;
   },
   novoItem:()=>({})
 };
@@ -2452,6 +2546,7 @@ function renderWS(keep){
   const m=document.getElementById('wsm'),y=keep&&m?m.scrollTop:0;
   ws.innerHTML=wsHTML();
   ws.querySelectorAll('textarea').forEach(grow);
+  evidCarregar();
   if(!wPode())ws.querySelectorAll('.wsm textarea:not([data-nosave]),.wsm input:not([data-nosave]),.wsm select').forEach(el=>{el.disabled=true;});
   document.getElementById('wsm').scrollTop=y;
 }
@@ -2469,7 +2564,15 @@ function wInput(e){
   const td=TPL[W.ref];if(td.aoDigitar)td.aoDigitar(W.c);
 }
 function wChange(e){
-  const t=e.target;if(!t.dataset.p||!wPode())return;
+  const t=e.target;
+  if(t.dataset.evup!==undefined&&wPode()&&t.files&&t.files[0]){
+    const f=t.files[0],onde=t.dataset.evup,ref=W.ref,vid=W.ver.id;t.value='';
+    wStatus('Enviando a foto…');
+    evidEnviar(f,onde).then(ev=>{if(!W||W.ref!==ref||!W.ver||W.ver.id!==vid)return;(W.c.evid=W.c.evid||[]).push(ev);wSalvar();renderWS(true);},
+      err=>{console.error(err);wStatus('Não foi possível enviar a foto. '+((err&&err.message)||''),true);});
+    return;
+  }
+  if(!t.dataset.p||!wPode())return;
   if(t.tagName==='SELECT'||t.type==='radio'||t.type==='date'){setP(W.c,t.dataset.p,t.value);wSalvar();renderWS(true);}
 }
 async function wClick(e){
@@ -2851,7 +2954,7 @@ async function entrar(){
   // Convites feitos depois do cadastro desta pessoa entram agora.
   try{await sb.rpc('sgs_aceitar_convites');}catch(e){console.warn(e);}
   const pf=chk(await sb.from('perfis').select('nome,admin_plataforma').eq('id',usuario.id).maybeSingle())||{};
-  adminPlat=!!pf.admin_plataforma;
+  adminPlat=!!pf.admin_plataforma;meuNome=pf.nome||'';
   const ms=chk(await sb.from('membros').select('papel,ativo,empresas(id,nome,situacao,municipio,uf,logo_path,ambientes)').eq('perfil_id',usuario.id))||[];
   minhas=ms.filter(m=>m.ativo&&m.empresas).map(m=>Object.assign({papel:m.papel},m.empresas))
            .sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
