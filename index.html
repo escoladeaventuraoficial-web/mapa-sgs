@@ -500,6 +500,7 @@ h1,h2,h3,p,ul,ol{margin:0}
 #ws textarea.polred{min-height:300px;font-size:15px;line-height:1.6;background:var(--surface)}
 .poltx{line-height:1.6;font-size:15px}.poltx p{margin:0 0 10px}.poltx ol{margin:0 0 10px;padding-left:22px}.poltx li{margin-bottom:4px}
 .wrow.fx{grid-template-columns:44px minmax(0,1fr) minmax(0,1.3fr) 36px}
+.esctx p{margin:0 0 8px;line-height:1.6}.esctx ul{margin:0 0 12px;padding-left:20px}.esctx li{margin-bottom:6px;line-height:1.55}.esctx li b{margin-right:4px}.esctx .imptag{font-size:11.5px;padding:1px 7px;margin-left:4px;white-space:nowrap}
 .srcbar{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;margin:6px 0 10px;padding:10px 14px;border-radius:12px;background:var(--canvas);border:1px solid var(--hair);font-size:14px}.srcl{font:600 11px/1 var(--font-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.srcbar .mut{margin-left:auto;font-size:13px}
 .srow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 0;border-top:1px solid var(--hair)}.srow:first-of-type{border-top:0}.srow>b{margin-top:2px;text-align:center}
 .sq{font-weight:600;font-size:14.5px;line-height:1.4}.se{color:var(--muted);font-size:13px;line-height:1.45;margin-top:3px}
@@ -2192,46 +2193,46 @@ function escFontes(){
   });
 }
 const escFonteTxt=(ref,c)=>{const s=ESC_SRC[ref];return s===null||s===undefined?'Carregando…':s.erro?'Não foi possível carregar':s.vazio?'Ainda não iniciado':`${docNome(ref)} · versão ${s.versao} (${ESTADOS[s.estado]||s.estado})`;};
-const pesaBtn=(lista,id,on)=>`<button type="button" class="ativ pesa" data-tog="${lista}" data-nome="${esc(id)}" aria-pressed="${on}"${wPode()?'':' disabled'}>${on?'✓ Pesa no escopo':'Pesa no escopo?'}</button>`;
-const impTag=v=>v?`<span class="imptag">${esc(v)}</span>`:'<span class="mut">sem impacto</span>';
-function escCtxForm(c){
-  const s=ESC_SRC.d_contexto,p41=c.pesa41||[];
-  if(!s||!s.c)return `<p class="mut">${escFonteTxt('d_contexto')}</p>`;
-  const k=s.c.clima||{};
-  return QUADS.map(([q,nome,sub])=>{const its=s.c.itens.map((it,i)=>[it,i]).filter(([it])=>it.fator===q);if(!its.length)return '';
-    return `<section class="wq ${q}"><header><h2>${nome}</h2><span>${sub} · ${its.length} ${its.length===1?'item':'itens'}</span></header>
-     ${its.map(([it,i])=>`<div class="srow"><b class="tg2">${numF(s.c,i)}</b><div><div class="sq">${b_(it.questao)}</div>${(it.efeito||'').trim()?`<div class="se">${b_(it.efeito)}</div>`:''}</div><div class="sa">${impTag(it.impacto)}${pesaBtn('pesa41',it.id,p41.includes(it.id))}</div></div>`).join('')}</section>`;}).join('')+
-   `<section class="wcard"><h2>Mudanças climáticas</h2><p style="margin:0">${k.relevante?`<b>Relevante: ${esc(k.relevante)}.</b> ${b_(k.justificativa)}`:'<span class="mut">Decisão ainda não registrada no 4.1.</span>'}</p></section>`;
+/* 4.1 e 4.2 em texto corrido, só leitura, montado a partir do documento de origem */
+const fim=t=>(t||'').trim().replace(/[.;:]\s*$/,'');
+const ESC_Q={F:'Como forças internas, que ajudam a operação segura, a empresa conta com',W:'Como fraquezas internas, que precisam de atenção, foram identificadas',O:'No ambiente externo, as oportunidades para a segurança são',T:'As ameaças externas à operação segura são'};
+function escTxt41(){
+  const s=ESC_SRC.d_contexto;if(!s||!s.c)return `<p class="mut">${esc(escFonteTxt('d_contexto'))}</p>`;
+  const its=s.c.itens||[],k=s.c.clima||{};
+  const par=QUADS.map(([q])=>{const v=its.map((it,i)=>[it,i]).filter(([it])=>it.fator===q&&(it.questao||'').trim());if(!v.length)return '';
+    return `<p>${ESC_Q[q].replace('a empresa','a '+esc(EMPRESA))}:</p><ul>${v.map(([it,i])=>`<li><b>${numF(s.c,i)}</b> ${b_(fim(it.questao))}${(it.efeito||'').trim()?'. Efeito na segurança: '+b_(minus(it.efeito)):''}${(it.acao||'').trim()?'. Ação prevista: '+b_(minus(it.acao)):''}.${it.impacto?` <span class="imptag">impacto ${esc(it.impacto.toLowerCase())}</span>`:''}</li>`).join('')}</ul>`;}).join('');
+  const cl=k.relevante?`<p><b>Mudanças climáticas.</b> A ${esc(EMPRESA)} ${norm(k.relevante)==='sim'?'considera':'não considera'} as mudanças climáticas uma questão relevante.${(k.justificativa||'').trim()?' '+b_(k.justificativa.trim()):''}</p>`:'';
+  return `<p>A análise do contexto da ${esc(EMPRESA)} foi feita pelo método SWOT (FOFA) e reúne ${its.length} ${its.length===1?'questão':'questões'} que podem ajudar ou atrapalhar a operação segura.</p>`+par+cl;
 }
-function escPartesForm(c){
-  const s=ESC_SRC.d_partes,p42=c.pesa42||[];
-  if(!s||!s.c)return `<p class="mut">${escFonteTxt('d_partes')}</p>`;
-  const v=s.c.partes||[];
-  return `<section class="wq P"><header><h2>Partes interessadas</h2><span>${v.length} ${v.length===1?'parte':'partes'}</span></header>
-   ${v.map((p,i)=>`<div class="srow"><b class="tg2">P${i+1}</b><div><div class="sq">${b_(p.parte)}</div>${(p.requisitos||'').trim()?`<div class="se">${b_(p.requisitos)}</div>`:''}</div><div class="sa">${impTag(p.impacto)}${pesaBtn('pesa42',p.id,p42.includes(p.id))}</div></div>`).join('')||'<p class="mut">Nenhuma parte no 4.2.</p>'}</section>`;
+function escTxt42(){
+  const s=ESC_SRC.d_partes;if(!s||!s.c)return `<p class="mut">${esc(escFonteTxt('d_partes'))}</p>`;
+  const v=(s.c.partes||[]).filter(p=>(p.parte||'').trim()),k=s.c.clima||{};
+  return `<p>A ${esc(EMPRESA)} identificou ${v.length} ${v.length===1?'parte interessada':'partes interessadas'} que podem influenciar a segurança da operação ou ser afetadas por ela:</p><ul>`+
+   v.map((p,i)=>{const r=[];
+     if((p.requisitos||'').trim())r.push('Espera ou exige: '+b_(minus(p.requisitos)));
+     if((p.influencia||'').trim())r.push('Pode influenciar: '+b_(minus(p.influencia)));
+     if((p.afetadaPos||'').trim())r.push('Ganha com uma operação segura: '+b_(minus(p.afetadaPos)));
+     if((negP(p)||'').trim())r.push('Pode ser prejudicada: '+b_(minus(negP(p))));
+     return `<li><b>P${i+1} ${b_(p.parte.trim())}.</b> ${r.map(x=>x+'.').join(' ')}${p.impacto?` <span class="imptag">impacto ${esc(p.impacto.toLowerCase())}</span>`:''}</li>`;}).join('')+'</ul>'+
+   (k.relevante?`<p><b>Mudanças climáticas.</b> ${norm(k.relevante)==='sim'?'Há':'Não há'} partes interessadas com requisitos ligados às mudanças climáticas.${(k.quais||'').trim()?' '+b_(k.quais.trim()):''}</p>`:'');
 }
+const escSrcBar=ref=>`<div class="srcbar"><span class="srcl">Vem de</span><b>${esc(escFonteTxt(ref))}</b><span class="mut">Só leitura. Para mudar, edite o documento de origem.</span></div>`;
 function escCtxPrev(c){
-  escFontes();
-  const s1=ESC_SRC.d_contexto,s2=ESC_SRC.d_partes,p41=c.pesa41||[],p42=c.pesa42||[],f=c.fontes||{};
-  const ok=x=>x?'<b>Sim</b>':'';
-  const t41=s1&&s1.c?`<table><tr><th colspan="4">Fonte: ${docNome('d_contexto')}, versão ${esc(f.d_contexto||s1.versao)}</th></tr><tr><th style="width:44px">Nº</th><th>Questão</th><th style="width:90px">Impacto</th><th style="width:80px">Pesa no escopo</th></tr>
-     ${QUADS.map(([q,nome])=>{const its=s1.c.itens.map((it,i)=>[it,i]).filter(([it])=>it.fator===q);return its.length?`<tr><td colspan="4"><b>${nome}</b></td></tr>`+its.map(([it,i])=>`<tr><td><b>${numF(s1.c,i)}</b></td><td>${b_(it.questao)}</td><td>${b_(it.impacto)}</td><td>${ok(p41.includes(it.id))}</td></tr>`).join(''):'';}).join('')}
-     ${(s1.c.clima||{}).relevante?`<tr><td colspan="4">Mudanças climáticas relevantes: <b>${esc(s1.c.clima.relevante)}</b>. ${b_(s1.c.clima.justificativa)}</td></tr>`:''}</table>`:`<div class="dpx mut">${esc(escFonteTxt('d_contexto'))}</div>`;
-  const t42=s2&&s2.c?`<table><tr><th colspan="5">Fonte: ${docNome('d_partes')}, versão ${esc(f.d_partes||s2.versao)}</th></tr><tr><th style="width:44px">Nº</th><th style="width:24%">Parte interessada</th><th>O que espera ou exige</th><th style="width:90px">Impacto</th><th style="width:80px">Pesa no escopo</th></tr>
-     ${(s2.c.partes||[]).map((p,i)=>`<tr><td><b>P${i+1}</b></td><td>${b_(p.parte)}</td><td>${b_(p.requisitos)}</td><td>${b_(p.impacto)}</td><td>${ok(p42.includes(p.id))}</td></tr>`).join('')}</table>`:`<div class="dpx mut">${esc(escFonteTxt('d_partes'))}</div>`;
-  return t41+t42+`<table><tr><th style="width:38%">Como pesaram no escopo</th><td>${b_(c.consideracoes)}</td></tr></table>`;
+  escFontes();const f=c.fontes||{};
+  const ft=(ref)=>`<div class="dpx mut" style="font-size:12px">Fonte: ${docNome(ref)}${f[ref]?', versão '+esc(f[ref]):''}</div>`;
+  return `<div class="dpx esctx"><b>4.1 Contexto da organização</b>${escTxt41()}</div>${ft('d_contexto')}<div class="dpx esctx"><b>4.2 Partes interessadas</b>${escTxt42()}</div>${ft('d_partes')}`;
 }
 TPL.d_escopo={
   req:'4.3',titulo:'Escopo do SGS',
-  novo:()=>({produtos:produtos.filter(p=>!p.exemplo).map(escItem),inicio:'',fim:'',inclui:[],areas:'',exclusoes:[],pesa41:[],pesa42:[],fontes:{},consideracoes:'',declaracao:'',obs:''}),
+  novo:()=>({produtos:produtos.filter(p=>!p.exemplo).map(escItem),inicio:'',fim:'',inclui:[],areas:'',exclusoes:[],fontes:{},declaracao:'',obs:''}),
   ajustar(c){(c.produtos||[]).forEach(escNorm);
     /* o antigo campo de texto "fora" vira a primeira linha da tabela */
     if(!Array.isArray(c.exclusoes))c.exclusoes=[];
     if((c.fora||'').trim()&&!c.exclusoes.length)c.exclusoes.push({id:novoId(),item:c.fora.trim(),justificativa:''});
-    delete c.fora;delete c.resumo41;delete c.resumo42;delete c.resumoFonte;},
-  stats(c){const v=c.produtos,t=x=>!!(x||'').trim();return{tot:v.length,ok:v.filter(p=>t(p.produto)&&escLocal(p).trim()&&(escAtivs(p)||'').trim()).length,lim:t(c.inicio)&&t(c.fim),inc:(c.inclui||[]).length>0||t(c.areas),fx:escFora(c).length,fxj:escFora(c).filter(x=>t(x.justificativa)).length,res:(c.pesa41||[]).length+(c.pesa42||[]).length>0,cons:t(c.consideracoes),dec:t(c.declaracao)};},
-  progresso(c){const s=this.stats(c);return bar('Produtos com local e atividades',s.ok,s.tot)+bar('Limites',(s.lim?1:0)+(s.inc?1:0),2)+bar('O que fica fora, com justificativa',s.fxj,Math.max(s.fx,1))+bar('Contexto e partes interessadas',(s.res?1:0)+(s.cons?1:0),2)+bar('Declaração do escopo',s.dec?1:0,1);},
-  pendencias(c){const s=this.stats(c);return [!s.tot?'Nenhum produto no escopo':'',s.ok<s.tot?pl(s.tot-s.ok,'produto sem local ou atividades','produtos sem local ou atividades'):'',!s.lim?'Início e fim da responsabilidade de segurança':'',!s.inc?'O que a gestão da segurança cobre dentro dos limites':'',!s.fx?'O que fica fora do SGS e a justificativa':'',s.fxj<s.fx?pl(s.fx-s.fxj,'item fora do SGS sem justificativa','itens fora do SGS sem justificativa'):'',!s.res?'Marcar o que do 4.1 e do 4.2 pesa no escopo':'',!s.cons?'Como o contexto e as partes interessadas pesaram no escopo':'',!s.dec?'Texto da declaração do escopo':''].filter(Boolean);},
+    delete c.fora;delete c.resumo41;delete c.resumo42;delete c.resumoFonte;delete c.pesa41;delete c.pesa42;},
+  stats(c){const v=c.produtos,t=x=>!!(x||'').trim();return{tot:v.length,ok:v.filter(p=>t(p.produto)&&escLocal(p).trim()&&(escAtivs(p)||'').trim()).length,lim:t(c.inicio)&&t(c.fim),inc:(c.inclui||[]).length>0||t(c.areas),fx:escFora(c).length,fxj:escFora(c).filter(x=>t(x.justificativa)).length,res:!!(ESC_SRC.d_contexto&&ESC_SRC.d_contexto.c)&&!!(ESC_SRC.d_partes&&ESC_SRC.d_partes.c),cons:t(c.consideracoes),dec:t(c.declaracao)};},
+  progresso(c){const s=this.stats(c);return bar('Produtos com local e atividades',s.ok,s.tot)+bar('Limites',(s.lim?1:0)+(s.inc?1:0),2)+bar('O que fica fora, com justificativa',s.fxj,Math.max(s.fx,1))+bar('Declaração do escopo',s.dec?1:0,1);},
+  pendencias(c){const s=this.stats(c);return [!s.tot?'Nenhum produto no escopo':'',s.ok<s.tot?pl(s.tot-s.ok,'produto sem local ou atividades','produtos sem local ou atividades'):'',!s.lim?'Início e fim da responsabilidade de segurança':'',!s.inc?'O que a gestão da segurança cobre dentro dos limites':'',!s.fx?'O que fica fora do SGS e a justificativa':'',s.fxj<s.fx?pl(s.fx-s.fxj,'item fora do SGS sem justificativa','itens fora do SGS sem justificativa'):'',,!s.dec?'Texto da declaração do escopo':''].filter(Boolean);},
   tabs:[
     ['prod','Produtos e atividades',c=>{const s=TPL.d_escopo.stats(c);return `${s.ok}/${s.tot}`;},c=>{
       const fora=produtos.filter(p=>!p.exemplo&&!c.produtos.some(x=>norm(x.produto||'')===norm(p.nome)));
@@ -2275,16 +2276,11 @@ TPL.d_escopo={
        ${ed&&sug.length?`<section class="wcard polex"><div class="polexh"><h2>Exemplos comuns</h2><span class="mut">Toque para adicionar já com a justificativa e depois ajuste ao seu caso.</span></div>
          <div class="fxsug">${sug.map(([x,k])=>`<button type="button" data-addfx="${k}"><b>+ ${esc(x[0])}</b><span>${esc(x[1])}</span></button>`).join('')}</div></section>`:''}`;
     }],
-    ['ctx','Contexto e partes interessadas',c=>{const s=TPL.d_escopo.stats(c);return ((s.res?1:0)+(s.cons?1:0))+'/2';},c=>{
+    ['ctx','Contexto e partes interessadas',c=>TPL.d_escopo.stats(c).res?'✓':'—',c=>{
       escFontes();
-      const n=(c.pesa41||[]).length,m=(c.pesa42||[]).length;
-      return `<p class="wsintro">Aqui aparece, completo e sempre atualizado, o que já foi feito no 4.1 e no 4.2. Nada é copiado: para mudar uma questão ou uma parte, edite o documento de origem. Neste documento você só marca <b>o que pesa no escopo</b> e explica como pesou.</p>
-       <div class="srcbar"><span class="srcl">Vem de</span><b>${esc(escFonteTxt('d_contexto'))}</b><span class="mut">${n} ${n===1?'item marcado':'itens marcados'}</span></div>
-       ${escCtxForm(c)}
-       <div class="srcbar"><span class="srcl">Vem de</span><b>${esc(escFonteTxt('d_partes'))}</b><span class="mut">${m} ${m===1?'parte marcada':'partes marcadas'}</span></div>
-       ${escPartesForm(c)}
-       <section class="wcard"><h2>Como o contexto e as partes interessadas pesaram no escopo</h2>
-        <textarea rows="4" data-p="consideracoes" placeholder="${wPode()?'Ex.: Por depender do clima (A1) e de área privada (P3), o escopo inclui o monitoramento das condições e a comunicação com o dono da área. O transporte ficou fora porque os clientes chegam por conta própria.':''}">${b_(c.consideracoes)}</textarea></section>`;
+      return `<p class="wsintro">O que já foi feito no 4.1 e no 4.2 aparece aqui em texto, completo e só para leitura. Não é preciso preencher nada nesta etapa: o texto entra no documento do escopo e se atualiza sozinho quando o 4.1 ou o 4.2 mudar.</p>
+       ${escSrcBar('d_contexto')}<section class="wcard esctx"><h2>Contexto da organização</h2>${escTxt41()}</section>
+       ${escSrcBar('d_partes')}<section class="wcard esctx"><h2>Partes interessadas</h2>${escTxt42()}</section>`;
     }],
     ['dec','Declaração do escopo',c=>TPL.d_escopo.stats(c).dec?'✓':'0/1',c=>{
       const ed=wPode();
